@@ -1,3 +1,8 @@
+/***
+Author: Xinyu Lin
+Explain: New Unity Input System Define
+
+***/
 
 using UnityEngine;
 using UnityEngine.InputSystem;

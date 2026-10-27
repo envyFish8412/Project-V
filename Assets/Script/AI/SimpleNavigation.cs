@@ -1,3 +1,10 @@
+/***
+Author: Xinyu Lin
+Explain: Simple Navigation Test, not in use anymore
+
+
+***/
+
 using UnityEngine;
 using UnityEngine.AI;
 

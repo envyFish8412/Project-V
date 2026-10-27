@@ -1,3 +1,10 @@
+/***
+Author: Xinyu Lin
+Explain: Commands
+
+
+***/
+
 using UnityEngine;
 
 public interface ICommand
@@ -43,6 +50,23 @@ public class FollowCommand : ICommand
         if (unitControl != null && followTarget != null)
         {
             unitControl.followTarget(followTarget);
+        }
+    }
+}
+
+public class AttackCommand : ICommand
+{
+    private GameObject unit;
+    public AttackCommand(GameObject unit)
+    {
+        this.unit = unit;
+    }
+    public void Execute()
+    {
+        UnitControl unitControl = unit.GetComponent<UnitControl>();
+        if (unitControl != null)
+        {
+            unitControl.defend();
         }
     }
 }

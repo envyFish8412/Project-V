@@ -1,3 +1,11 @@
+/***
+Author: Xinyu Lin
+Explain: Command Test
+
+
+***/
+
+
 using UnityEngine;
 public enum commandType
 {
@@ -25,8 +33,11 @@ public class CommandSystem : MonoBehaviour
             //MoveCommand moveCommand = new MoveCommand(item, new Vector3(item.transform.position.x + 15, item.transform.position.y, item.transform.position.z));
 
 
-            FollowCommand followCommand = new FollowCommand(item, GameObject.FindGameObjectWithTag("Player"));
-            followCommand.Execute();
+            //FollowCommand followCommand = new FollowCommand(item, GameObject.FindGameObjectWithTag("Player"));
+            //followCommand.Execute();
+
+            AttackCommand attackCommand = new AttackCommand(item);
+            attackCommand.Execute();
         }
     }
 
