@@ -1,7 +1,7 @@
 /***
 Author: Xinyu Lin
 Explain: Command Test
-
+findTarget and follow player after 10 s
 
 ***/
 
@@ -21,24 +21,47 @@ public enum commandType
 public class CommandSystem : MonoBehaviour
 {
     public GameObject[] selectedUnits;
+    private float commandInterval = 10f;
+
 
     void Start()
     {
         selectedUnits = GameObject.FindGameObjectsWithTag("Unit");
         foreach (var item in selectedUnits)
         {
-            Debug.Log("Executing move command for: " + item.name);
+            Debug.Log("Executing attack command for: " + item.name);
 
             //move forward 
             //MoveCommand moveCommand = new MoveCommand(item, new Vector3(item.transform.position.x + 15, item.transform.position.y, item.transform.position.z));
-
-
-            //FollowCommand followCommand = new FollowCommand(item, GameObject.FindGameObjectWithTag("Player"));
-            //followCommand.Execute();
-
             AttackCommand attackCommand = new AttackCommand(item);
             attackCommand.Execute();
         }
     }
 
+    private float nextDamageTime;
+    private bool hasExecuted;
+
+    private void OnEnable()
+    {
+        nextDamageTime = Time.time + 10f;
+        hasExecuted = false;
+    }
+
+    private void FixedUpdate()
+    {
+        if (hasExecuted || Time.time < nextDamageTime) return;
+        hasExecuted = true;
+
+
+        selectedUnits = GameObject.FindGameObjectsWithTag("Unit");
+        foreach (var item in selectedUnits)
+        {
+            Debug.Log("Executing follow command for: " + item.name);
+            //Command
+            FollowCommand followCommand = new FollowCommand(item, GameObject.FindGameObjectWithTag("Player"));
+            followCommand.Execute();
+        }
+
+
+    }
 }

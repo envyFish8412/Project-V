@@ -102,8 +102,9 @@ public class UnitControl : MonoBehaviour
 
     bool IsAvailableEnemy(GameObject enemy)
     {
+        string enemyTag = CompareTag("Enemy") ? "Unit" : "Enemy";
         return enemy != null && enemy != gameObject && enemy.activeInHierarchy &&
-            enemy.CompareTag("Enemy") &&
+            enemy.CompareTag(enemyTag) &&
             enemy.TryGetComponent<HealthAndDamage>(out var health) && health.getHealth() > 0f;
     }
 
@@ -117,7 +118,8 @@ public class UnitControl : MonoBehaviour
     {
         GameObject closest = null;
         float closestSqrDistance = searchRange * searchRange;
-        foreach (GameObject enemy in GameObject.FindGameObjectsWithTag("Enemy"))
+        string enemyTag = CompareTag("Enemy") ? "Unit" : "Enemy";
+        foreach (GameObject enemy in GameObject.FindGameObjectsWithTag(enemyTag))
         {
             if (!IsAvailableEnemy(enemy) || !IsWithinRange(enemy, searchRange)) continue;
             float sqrDistance = (enemy.transform.position - transform.position).sqrMagnitude;

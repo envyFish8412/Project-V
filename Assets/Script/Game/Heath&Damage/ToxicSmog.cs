@@ -12,7 +12,7 @@ using UnityEngine.Serialization;
 [RequireComponent(typeof(BoxCollider))]
 public class ToxicSmog_vic : MonoBehaviour
 {
-    [FormerlySerializedAs("damagePerTick")]
+    [FormerlySerializedAs("damagePerInterval")]
     [Tooltip("Damage dealt to each target once per interval.")]
     [Min(0f)] public float damagePerInterval = 1f;
     [Tooltip("Time in seconds between damage applications.")]

@@ -12,6 +12,7 @@ public class HealthAndDamage : MonoBehaviour, IDamageable
 {
     float maxHealth = 10f;
     private float currentHealth;
+    float counterDamageRatio = 0.2f;
 
     private void Awake()
     {
@@ -51,12 +52,23 @@ public class HealthAndDamage : MonoBehaviour, IDamageable
     {
         //Debug.Log(gameObject.name + " is taking damage:" + damage);
         currentHealth -= damage;
+
         if (currentHealth <= 0)
         {
             Die();
         }
     }
 
+    public void takeDamageWithCounterDamage(float damage, HealthAndDamage attacker)
+    {
+        //Debug.Log(gameObject.name + " is taking damage:" + damage);
+        currentHealth -= damage;
+        attacker.takeDamage(damage * counterDamageRatio);
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
     public bool attack(GameObject attackTarget, float damage, float maxDistance)
     {
         // Recheck distance at the point where damage is actually applied.
