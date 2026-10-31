@@ -11,6 +11,7 @@ using UnityEngine;
 public class HealthAndDamageForPlayer : MonoBehaviour, IDamageable
 {
     float maxHealth = 100f;
+    [SerializeField]
     private float currentHealth;
 
     private void Awake()
@@ -49,7 +50,7 @@ public class HealthAndDamageForPlayer : MonoBehaviour, IDamageable
 
     public void takeDamage(float damage)
     {
-        //Debug.Log(gameObject.name + " is taking damage:" + damage);
+        Debug.Log(gameObject.name + " is taking damage:" + damage);
         currentHealth -= damage;
         if (currentHealth <= 0)
         {

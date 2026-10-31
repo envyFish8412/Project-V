@@ -67,7 +67,7 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Project-V.slnx",
+    "dotnet.defaultSolution": "Project V.slnx",
     "dotnet.projects.enableFileBasedPrograms": false,
     "[csharp]": {
         "editor.quickSuggestions": {"other":"on","comments":"off","strings":"off"},

@@ -11,6 +11,7 @@ using UnityEngine;
 public class HealthAndDamage : MonoBehaviour, IDamageable
 {
     float maxHealth = 10f;
+    [SerializeField]
     private float currentHealth;
     float counterDamageRatio = 0.2f;
 
