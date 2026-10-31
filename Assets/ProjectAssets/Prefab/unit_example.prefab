@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 4183902051790616753}
   - component: {fileID: 7740190289744225492}
   - component: {fileID: 3202390717265942187}
+  - component: {fileID: 9061670559843309461}
   m_Layer: 0
   m_Name: unit_example
   m_TagString: Unit
@@ -150,10 +151,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IUnitControl
   currentState: 0
-  commands: []
-  references:
-    version: 2
-    RefIds: []
+  attackRange: 2
+  defendRange: 15
+  searchRange: 30
+  attackInterval: 0.75
 --- !u!114 &3202390717265942187
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -166,3 +167,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c627250c8ce56849bb26c15973416d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health_vic
+  currentHealth: 0
+--- !u!114 &9061670559843309461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7696192836830765329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b06761faad1e467428600e4be8c69dfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FriendlyUnitControl
+  type: 0
