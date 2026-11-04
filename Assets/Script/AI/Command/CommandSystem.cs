@@ -20,6 +20,12 @@ public enum commandType
 
 public class CommandSystem : MonoBehaviour
 {
+
+    /*
+     This emulate the command system, which will send commands to the units
+
+    */
+
     public GameObject[] selectedUnits;
     private float commandInterval = 10f;
 

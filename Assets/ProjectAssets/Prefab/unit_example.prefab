@@ -15,7 +15,6 @@ GameObject:
   - component: {fileID: 4183902051790616753}
   - component: {fileID: 7740190289744225492}
   - component: {fileID: 3202390717265942187}
-  - component: {fileID: 9061670559843309461}
   m_Layer: 0
   m_Name: unit_example
   m_TagString: Unit
@@ -130,7 +129,7 @@ NavMeshAgent:
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
-  m_StoppingDistance: 0
+  m_StoppingDistance: 2
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
@@ -150,6 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 664d94bedad830e439a6d3eb56a68222, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IUnitControl
+  squadType: 0
   currentState: 0
   attackRange: 2
   defendRange: 15
@@ -168,16 +168,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health_vic
   currentHealth: 0
---- !u!114 &9061670559843309461
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7696192836830765329}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b06761faad1e467428600e4be8c69dfe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FriendlyUnitControl
-  type: 0

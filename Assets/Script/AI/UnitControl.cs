@@ -25,6 +25,7 @@ public class UnitControl : MonoBehaviour
     NavMeshAgent agent;
     HealthAndDamage hnd;
     GameObject target;
+    public squadType squadType = squadType.typeA;
 
     [SerializeField] private unitState currentState;
     [SerializeField, Min(0f)] private float attackRange = 2f;
@@ -167,6 +168,7 @@ public class UnitControl : MonoBehaviour
         target = followTarget;
         currentState = unitState.follow;
         nextRepathTime = 0f;
+
         if (CanNavigate()) agent.stoppingDistance = defaultStoppingDistance;
     }
 

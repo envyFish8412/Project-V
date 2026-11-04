@@ -4,11 +4,12 @@ Explain: New Unity Input System Define
 
 ***/
 
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 
-public class Player_Movement_Vic : MonoBehaviour
+public class PlayerInputHandler : MonoBehaviour
 {
 
     private InputAction MoveAction;
@@ -18,6 +19,17 @@ public class Player_Movement_Vic : MonoBehaviour
     private InputAction InteractAction;
     private InputAction JumpAction;
 
+    private InputAction Press1Action;
+
+    private InputAction Press2Action;
+
+    private InputAction Press3Action;
+    private InputAction CommandF;
+    private InputAction CommandT;
+    private InputAction CommandH;
+
+
+
     [Header("Movement Settings")]
     public float moveSpeed = 5f;
     public float gravity = -10f;
@@ -26,7 +38,7 @@ public class Player_Movement_Vic : MonoBehaviour
 
 
     [Header("Camera Settings")]
-    public Transform playerCamera; 
+    public Transform playerCamera;
     public float mouseSensitivity = 15f;
     private float xRotation = 0f;
     private float yRotation = 0f;
@@ -50,19 +62,32 @@ public class Player_Movement_Vic : MonoBehaviour
         InteractAction.Enable();
         JumpAction = InputSystem.actions.FindAction("Jump");
         JumpAction.Enable();
-
+        Press1Action = InputSystem.actions.FindAction("Press1");
+        Press1Action.Enable();
+        Press2Action = InputSystem.actions.FindAction("Press2");
+        Press2Action.Enable();
+        Press3Action = InputSystem.actions.FindAction("Press3");
+        Press3Action.Enable();
+        CommandF = InputSystem.actions.FindAction("CommandF");
+        CommandF.Enable();
+        CommandT = InputSystem.actions.FindAction("CommandT");
+        CommandT.Enable();
+        CommandH = InputSystem.actions.FindAction("CommandH");
+        CommandH.Enable();
     }
 
     void Update()
     {
         HandleMovement();
         HandleLook();
+        GetSelectUnitTypeInput();
+        GetCommandInput();
     }
 
     void HandleLook()
     {
         Vector2 lookInput = LookAction.ReadValue<Vector2>();
-        
+
         float mouseX = lookInput.x * mouseSensitivity * Time.deltaTime;
         float mouseY = lookInput.y * mouseSensitivity * Time.deltaTime;
 
@@ -79,14 +104,14 @@ public class Player_Movement_Vic : MonoBehaviour
         transform.Rotate(Vector3.up * mouseX);
     }
 
-   void HandleMovement()
+    void HandleMovement()
     {
         Vector2 moveInput = MoveAction.ReadValue<Vector2>();
         Vector3 move = Vector3.zero;
 
         if (playerCamera != null)
         {
-            
+
             Vector3 forward = playerCamera.forward;
             Vector3 right = playerCamera.right;
 
@@ -97,7 +122,7 @@ public class Player_Movement_Vic : MonoBehaviour
 
             move = right * moveInput.x + forward * moveInput.y;
         }
-        
+
         controller.Move(move * moveSpeed * Time.deltaTime);
 
         if (controller.isGrounded && velocity.y < 0)
@@ -108,7 +133,7 @@ public class Player_Movement_Vic : MonoBehaviour
         controller.Move(velocity * Time.deltaTime);
     }
 
-    
+
 
     public Vector2 GetMoveInput()
     {
@@ -119,5 +144,25 @@ public class Player_Movement_Vic : MonoBehaviour
     {
         return LookAction.ReadValue<Vector2>();
     }
+
+    // PlayerInputHandler.cs:252
+    public int GetSelectUnitTypeInput()
+    {
+        if (Press1Action.WasPressedThisFrame()) return 1;
+        if (Press2Action.WasPressedThisFrame()) return 2;
+        if (Press3Action.WasPressedThisFrame()) return 3;
+        return 0;
+
+    }
+    public string GetCommandInput()
+    {
+        if (CommandF.WasPressedThisFrame()) return "F";
+        if (CommandT.WasPressedThisFrame()) return "T";
+        if (CommandH.WasPressedThisFrame()) return "H";
+        return null;
+    }
+
+
+
 
 }
