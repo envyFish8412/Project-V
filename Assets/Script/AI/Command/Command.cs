@@ -11,7 +11,16 @@ public interface ICommand
 {
     void Execute();
 }
-
+public enum commandType
+{
+    move,
+    follow,
+    //follow the player
+    attack,
+    //find the cloeset target and attack it
+    defend,
+    //stay in the position and attack any enemy that comes close
+}
 public class MoveCommand : ICommand
 {
     private GameObject unit;
