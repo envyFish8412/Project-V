@@ -27,7 +27,7 @@ public class PlayerInputHandler : MonoBehaviour
     private InputAction CommandF;
     private InputAction CommandT;
     private InputAction CommandH;
-
+    private InputAction CommandWheelAction;
 
 
     [Header("Movement Settings")]
@@ -42,6 +42,7 @@ public class PlayerInputHandler : MonoBehaviour
     public float mouseSensitivity = 15f;
     private float xRotation = 0f;
     private float yRotation = 0f;
+    public bool lookLocked = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -74,12 +75,18 @@ public class PlayerInputHandler : MonoBehaviour
         CommandT.Enable();
         CommandH = InputSystem.actions.FindAction("CommandH");
         CommandH.Enable();
+        CommandWheelAction = InputSystem.actions.FindAction("CommandWheel");
+        CommandWheelAction.Enable();
     }
 
     void Update()
     {
         HandleMovement();
-        HandleLook();
+        if (!lookLocked)
+        {
+            HandleLook();
+        }
+
         GetSelectUnitTypeInput();
         GetCommandInput();
     }
@@ -161,6 +168,12 @@ public class PlayerInputHandler : MonoBehaviour
         if (CommandH.WasPressedThisFrame()) return "H";
         return null;
     }
+
+    public bool IsPressedCommandWheel()
+    {
+        return CommandWheelAction.IsPressed();
+    }
+
 
 
 

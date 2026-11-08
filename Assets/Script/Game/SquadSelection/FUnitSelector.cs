@@ -1,6 +1,6 @@
 /***
 Author: Xinyu Lin
-Explain: Not in use yet
+Explain:
 
 
 ***/
@@ -28,6 +28,37 @@ public class FUnitSelector : MonoBehaviour
     [SerializeField]
     GameObject[] selectedUnits;
     public PlayerInputHandler playerInputHandler;
+
+
+    public CommandWheel commandWheel;
+    void OnEnable()
+    {
+        commandWheel.OnCommandSelected += ExecuteWheelCommand;
+    }
+
+    void OnDisable()
+    {
+        commandWheel.OnCommandSelected -= ExecuteWheelCommand;
+    }
+    void ExecuteWheelCommand(commandType type)
+    {
+        if (selectedUnits == null) return;
+
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        foreach (var unit in selectedUnits)
+        {
+            if (unit == null) continue;
+            switch (type)
+            {
+                case commandType.follow: new FollowCommand(unit, player).Execute(); break;
+                case commandType.attack: new AttackCommand(unit).Execute(); break;
+                case commandType.move:   /* not implemented yet */ break;
+                case commandType.defend: /* not implemented yet */ break;
+            }
+        }
+    }
+
+
 
     public GameObject[] selectUnitWithType(squadType type)
     {
