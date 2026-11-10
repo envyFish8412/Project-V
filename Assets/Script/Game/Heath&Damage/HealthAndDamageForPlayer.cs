@@ -13,6 +13,10 @@ public class HealthAndDamageForPlayer : MonoBehaviour, IDamageable
     float maxHealth = 100f;
     [SerializeField]
     private float currentHealth;
+    bool isDead;
+
+    /// Raised once when the player dies (HP <= 0). Used by GameFlowManager for Game Over.
+    public static event Action PlayerDied;
 
     private void Awake()
     {
@@ -75,7 +79,10 @@ public class HealthAndDamageForPlayer : MonoBehaviour, IDamageable
     }
     private void Die()
     {
+        if (isDead) return;
+        isDead = true;
         Debug.Log(gameObject.name + " has died");
+        PlayerDied?.Invoke();
         Destroy(gameObject);
     }
 }

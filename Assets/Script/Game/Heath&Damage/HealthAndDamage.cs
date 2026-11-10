@@ -14,6 +14,10 @@ public class HealthAndDamage : MonoBehaviour, IDamageable
     [SerializeField]
     private float currentHealth;
     float counterDamageRatio = 0.2f;
+    bool isDead;
+
+    /// Raised once when any unit (enemy, squad, gate) dies. Used by GameFlowManager.
+    public static event Action<HealthAndDamage> AnyDied;
 
     private void Awake()
     {
@@ -87,7 +91,10 @@ public class HealthAndDamage : MonoBehaviour, IDamageable
     }
     private void Die()
     {
+        if (isDead) return;
+        isDead = true;
         Debug.Log(gameObject.name + " has died");
+        AnyDied?.Invoke(this);
         Destroy(gameObject);
     }
 }
