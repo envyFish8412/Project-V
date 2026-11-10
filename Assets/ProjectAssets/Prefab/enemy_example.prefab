@@ -149,11 +149,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 664d94bedad830e439a6d3eb56a68222, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IUnitControl
-  currentState: 0
-  commands: []
-  references:
-    version: 2
-    RefIds: []
+  squadType: 0
+  defaultCommand: {fileID: 11400000, guid: f3c0a4186f7759745a789a732e37ac2c, type: 2}
+  attackRange: 2
+  attackInterval: 0.75
 --- !u!114 &3202390717265942187
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -166,3 +165,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c627250c8ce56849bb26c15973416d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health_vic
+  currentHealth: 0

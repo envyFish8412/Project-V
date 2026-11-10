@@ -29,6 +29,7 @@ public class FUnitSelector : MonoBehaviour
     GameObject[] selectedUnits;
     public PlayerInputHandler playerInputHandler;
 
+    [Header("Command Profiles (keyboard shortcuts)")]
 
     public CommandWheel commandWheel;
     void OnEnable()
@@ -40,24 +41,38 @@ public class FUnitSelector : MonoBehaviour
     {
         commandWheel.OnCommandSelected -= ExecuteWheelCommand;
     }
-    void ExecuteWheelCommand(commandType type)
+    void ExecuteWheelCommand(CommandProfile profile)
     {
-        if (selectedUnits == null) return;
+        Issue(profile);
+    }
+
+    void Issue(CommandProfile profile)
+    {
+        if (selectedUnits == null || profile == null) return;
 
         GameObject player = GameObject.FindGameObjectWithTag("Player");
+        Transform playerTransform = player != null ? player.transform : null;
+        Vector3 aimPoint = GetAimPoint(playerTransform);
+
         foreach (var unit in selectedUnits)
         {
             if (unit == null) continue;
-            switch (type)
-            {
-                case commandType.follow: new FollowCommand(unit, player).Execute(); break;
-                case commandType.attack: new AttackCommand(unit).Execute(); break;
-                case commandType.move:   /* not implemented yet */ break;
-                case commandType.defend: /* not implemented yet */ break;
-            }
+            if (unit.TryGetComponent<UnitControl>(out var control))
+                control.ApplyOrder(UnitOrder.Create(profile, unit.transform, aimPoint, playerTransform));
         }
     }
 
+    // World point under the screen centre; falls back to the player's position
+    Vector3 GetAimPoint(Transform player)
+    {
+        Camera cam = Camera.main;
+        if (cam != null)
+        {
+            Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            if (Physics.Raycast(ray, out RaycastHit hit, 200f)) return hit.point;
+        }
+        return player != null ? player.position : Vector3.zero;
+    }
 
 
     public GameObject[] selectUnitWithType(squadType type)
@@ -79,7 +94,6 @@ public class FUnitSelector : MonoBehaviour
     void Update()
     {
         fillSelectedUnitsFromInput(playerInputHandler.GetSelectUnitTypeInput());
-        executeCommand(playerInputHandler.GetCommandInput());
 
     }
 
@@ -103,37 +117,6 @@ public class FUnitSelector : MonoBehaviour
         }
     }
 
-    void executeCommand(string commandType)
-    {
-        if (selectedUnits == null) return;
-
-        if (commandType == "F")
-        {
-            foreach (var item in selectedUnits)
-            {
-                //follow the player
-                FollowCommand followCommand = new FollowCommand(item, GameObject.FindGameObjectWithTag("Player"));
-                followCommand.Execute();
-            }
-        }
-        else if (commandType == "T")
-        {
-            foreach (var item in selectedUnits)
-            {
-                //move to the target position or attack the target
-                AttackCommand attackCommand = new AttackCommand(item);
-                attackCommand.Execute();
-            }
-        }
-        else if (commandType == "H")
-        {
-            foreach (var item in selectedUnits)
-            {
-                //defend the current position
-                Debug.Log("Executing defend command for: " + item.name);
-            }
-        }
-    }
 
     public GameObject[] GetSelectedUnits()
     {

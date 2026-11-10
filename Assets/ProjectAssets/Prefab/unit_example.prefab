@@ -150,10 +150,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IUnitControl
   squadType: 0
-  currentState: 0
+  defaultCommand: {fileID: 11400000, guid: f5bb3623ffeafc246993fcfd4105705e, type: 2}
   attackRange: 2
-  defendRange: 15
-  searchRange: 30
   attackInterval: 0.75
 --- !u!114 &3202390717265942187
 MonoBehaviour:

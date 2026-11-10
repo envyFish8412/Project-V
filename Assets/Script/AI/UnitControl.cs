@@ -2,22 +2,12 @@
 Author: Xinyu Lin
 Explain: Unit Control
 
-
 ***/
 
 
 using UnityEngine;
 using UnityEngine.AI;
 
-public enum unitState
-{
-    findTarget,
-    attack,
-    move,
-    follow,
-    defend,
-    dead
-}
 
 [RequireComponent(typeof(NavMeshAgent), typeof(HealthAndDamage))]
 public class UnitControl : MonoBehaviour
@@ -27,12 +17,11 @@ public class UnitControl : MonoBehaviour
     GameObject target;
     public squadType squadType = squadType.typeA;
 
-    [SerializeField] private unitState currentState;
+    [Tooltip("Command applied when the unit spawns, e.g. Hold")]
+    [SerializeField] private CommandProfile defaultCommand;
+    UnitOrder order;
+
     [SerializeField, Min(0f)] private float attackRange = 2f;
-
-    [SerializeField, Min(0f)] private float defendRange = 15f;
-    [SerializeField, Min(0f)] private float searchRange = 30f;
-
     [SerializeField, Min(0.01f)] private float attackInterval = 0.75f;
 
     float nextAttackTime;
@@ -45,60 +34,84 @@ public class UnitControl : MonoBehaviour
         hnd = GetComponent<HealthAndDamage>();
         defaultStoppingDistance = agent.stoppingDistance;
     }
+    void Start()
+    {
+        if (defaultCommand == null) return;
+
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        Transform playerTransform = player != null ? player.transform : null;
+        ApplyOrder(UnitOrder.Create(defaultCommand, transform, transform.position, playerTransform));
+    }
 
     void Update()
     {
-        switch (currentState)
-        {
-            case unitState.findTarget:
-            case unitState.attack:
-                UpdateCombat();
-                break;
-            case unitState.follow:
-                if (target != null)
-                    Chase(target.transform.position);
-                else
-                    StopMovement();
-                break;
-            case unitState.dead:
-                StopMovement();
-                break;
-        }
+        if (order.profile == null) return; // no order yet
+        UpdateCombat();
     }
 
     void UpdateCombat()
     {
-        // Keep chasing this enemy while it remains alive and inside searchRange.
-        if (!IsAvailableEnemy(target) || !IsWithinRange(target, searchRange))
-        {
-            target = FindClosestEnemy();
-            nextRepathTime = 0f;
-        }
+        Vector3 anchor = order.Anchor;
+        CommandProfile p = order.profile;
 
-        if (target == null)
+        // 1. Drop the target if it died or left the leash around the anchor
+        if (target != null &&
+            (!IsAvailableEnemy(target) || !IsWithinRange(target.transform.position, anchor, p.leash)))
+            target = null;
+
+        // 2. Look for a new enemy around the ANCHOR, not around ourselves
+        if (target == null && !p.ignoreEnemies)
+            target = FindClosestEnemy(anchor, p.searchRange);
+
+        // 3. Have a target: chase and hit it. No target: go back to the anchor
+        if (target != null)
         {
-            currentState = unitState.findTarget;
-            StopMovement();
+            AttackOrChase(target);
+        }
+        else
+        {
+            if (CanNavigate()) agent.stoppingDistance = defaultStoppingDistance;
+            Chase(anchor);
+        }
+    }
+
+    bool IsWithinRange(Vector3 position, Vector3 center, float range)
+    {
+        return range >= 0f && (position - center).sqrMagnitude <= range * range;
+    }
+
+    GameObject FindClosestEnemy(Vector3 center, float range)
+    {
+        GameObject closest = null;
+        float closestSqrDistance = range * range;
+        string enemyTag = CompareTag("Enemy") ? "Unit" : "Enemy";
+        foreach (GameObject enemy in GameObject.FindGameObjectsWithTag(enemyTag))
+        {
+            if (!IsAvailableEnemy(enemy)) continue;
+            float sqrDistance = (enemy.transform.position - center).sqrMagnitude;
+            if (sqrDistance <= closestSqrDistance)
+            {
+                closest = enemy;
+                closestSqrDistance = sqrDistance;
+            }
+        }
+        return closest;
+    }
+
+    void AttackOrChase(GameObject enemy)
+    {
+        // Out of reach: move closer
+        if (!IsWithinRange(enemy.transform.position, transform.position, attackRange))
+        {
+            if (CanNavigate()) agent.stoppingDistance = attackRange / 2f;
+            Chase(enemy.transform.position);
             return;
         }
 
-        // Also enforce searchRange if Inspector/runtime values are inconsistent.
-        float damageRange = Mathf.Min(attackRange, searchRange);
-        if (!IsWithinRange(target, damageRange))
-        {
-            currentState = unitState.findTarget;
-            if (CanNavigate()) agent.stoppingDistance = attackRange / 2;
-            Chase(target.transform.position);
-            return;
-        }
-
-        currentState = unitState.attack;
+        // In reach: stand still and hit on cooldown
         StopMovement();
-        if (Time.time >= nextAttackTime && hnd != null && hnd.attack(target, 1f, damageRange))
-        {
-            Debug.Log("Attacking");
+        if (Time.time >= nextAttackTime && hnd != null && hnd.attack(enemy, 1f, attackRange))
             nextAttackTime = Time.time + Mathf.Max(0.01f, attackInterval);
-        }
     }
 
     bool IsAvailableEnemy(GameObject enemy)
@@ -107,30 +120,6 @@ public class UnitControl : MonoBehaviour
         return enemy != null && enemy != gameObject && enemy.activeInHierarchy &&
             enemy.CompareTag(enemyTag) &&
             enemy.TryGetComponent<HealthAndDamage>(out var health) && health.getHealth() > 0f;
-    }
-
-    bool IsWithinRange(GameObject enemy, float range)
-    {
-        return enemy != null && range >= 0f &&
-            (enemy.transform.position - transform.position).sqrMagnitude <= range * range;
-    }
-
-    GameObject FindClosestEnemy()
-    {
-        GameObject closest = null;
-        float closestSqrDistance = searchRange * searchRange;
-        string enemyTag = CompareTag("Enemy") ? "Unit" : "Enemy";
-        foreach (GameObject enemy in GameObject.FindGameObjectsWithTag(enemyTag))
-        {
-            if (!IsAvailableEnemy(enemy) || !IsWithinRange(enemy, searchRange)) continue;
-            float sqrDistance = (enemy.transform.position - transform.position).sqrMagnitude;
-            if (sqrDistance <= closestSqrDistance)
-            {
-                closest = enemy;
-                closestSqrDistance = sqrDistance;
-            }
-        }
-        return closest;
     }
 
     bool CanNavigate()
@@ -154,28 +143,10 @@ public class UnitControl : MonoBehaviour
         nextRepathTime = 0f;
     }
 
-    public void MoveTo(Vector3 destination)
+    public void ApplyOrder(UnitOrder newOrder)
     {
+        order = newOrder;
         target = null;
-        currentState = unitState.move;
-        if (!CanNavigate()) return;
-        agent.stoppingDistance = defaultStoppingDistance;
-        agent.SetDestination(destination);
     }
 
-    public void followTarget(GameObject followTarget)
-    {
-        target = followTarget;
-        currentState = unitState.follow;
-        nextRepathTime = 0f;
-
-        if (CanNavigate()) agent.stoppingDistance = defaultStoppingDistance;
-    }
-
-    public void defend()
-    {
-        target = null;
-        currentState = unitState.findTarget;
-        StopMovement();
-    }
 }

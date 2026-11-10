@@ -16,7 +16,7 @@ using UnityEngine.UI;
 using DG.Tweening;
 public class CommandWheel : MonoBehaviour
 {
-    public commandType[] commandList;
+    public CommandProfile[] commandList;
     public Image imagePrefab;
     public RectTransform wheelRoot;
     public PlayerInputHandler input;
@@ -44,7 +44,7 @@ public class CommandWheel : MonoBehaviour
     public Color cursorActiveColor = Color.red;
     public Color cursorIdleColor = new Color(1f, 1f, 1f, 0.5f);
 
-    public event Action<commandType> OnCommandSelected;
+    public event Action<CommandProfile> OnCommandSelected;
 
     readonly List<Image> commandImages = new List<Image>();
     Vector2 virtualCursor;
@@ -82,7 +82,7 @@ public class CommandWheel : MonoBehaviour
             SetHighlight(selectedIndex, false);
             selectedIndex = index;
             SetHighlight(selectedIndex, true);
-            tmp.text = selectedIndex == -1 ? "Empty" : commandList[selectedIndex].ToString();
+            tmp.text = selectedIndex == -1 ? "Empty" : commandList[selectedIndex].displayName;
         }
     }
 
@@ -172,7 +172,7 @@ public class CommandWheel : MonoBehaviour
             img.rectTransform.localRotation = Quaternion.Euler(0, 0, -angle * i);
             img.SetNativeSize();
             img.fillAmount = 1f / commandList.Length;
-            img.gameObject.name = commandList[i].ToString();
+            img.gameObject.name = commandList[i].displayName;
             img.gameObject.SetActive(true);
             commandImages.Add(img);
         }
