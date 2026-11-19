@@ -60,12 +60,20 @@
         "*.asset": "yaml",
         "*.meta": "yaml",
         "*.prefab": "yaml",
-        "*.unity": "yaml",
+        "*.unity": "yaml"
     },
     "explorer.fileNesting.enabled": true,
     "explorer.fileNesting.patterns": {
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Project V.slnx"
+    "dotnet.defaultSolution": "Project V.slnx",
+    "dotnet.projects.enableFileBasedPrograms": false,
+    "[csharp]": {
+        "editor.quickSuggestions": {"other":"on","comments":"off","strings":"off"},
+        "editor.suggestOnTriggerCharacters": true,
+        "editor.inlineSuggest.suppressSuggestions": false,
+        "editor.snippetSuggestions": "top",
+        "editor.parameterHints.enabled": true
+    }
 }
