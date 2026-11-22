@@ -28,6 +28,10 @@ public class HealthAndDamage : MonoBehaviour, IDamageable
     {
         return currentHealth;
     }
+    public void SetMaxHealth(float num)
+    {
+        maxHealth = num;
+    }
 
     public float getMaxHealth()
     {
@@ -83,7 +87,8 @@ public class HealthAndDamage : MonoBehaviour, IDamageable
 
         float sqrDistance = (attackTarget.transform.position - transform.position).sqrMagnitude;
         if (!(sqrDistance <= maxDistance * maxDistance)) return false;
-        if (!attackTarget.TryGetComponent<HealthAndDamage>(out var victim) || victim.getHealth() <= 0f)
+        // IDamageable so units can also damage the player (HealthAndDamageForPlayer).
+        if (!attackTarget.TryGetComponent<IDamageable>(out var victim) || victim.getHealth() <= 0f)
             return false;
 
         victim.takeDamage(damage);
