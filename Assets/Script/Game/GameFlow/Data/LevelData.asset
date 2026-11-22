@@ -16,7 +16,7 @@ MonoBehaviour:
   - zoneName: zone1
     waves:
     - enemyPrefab: {fileID: 7696192836830765329, guid: a9d7ae3cb5ce859459cbc9d3a0822c40, type: 3}
-      count: 4
+      count: 8
     delayBetweenWaves: 2
     winCondition: 0
     requireWavesClearedForGate: 1
