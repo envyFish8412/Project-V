@@ -3996,10 +3996,10 @@ MonoBehaviour:
   volume: {fileID: 832575518}
   playerHealth: {fileID: 1963894732}
   level_1_threshold: 0.15
-  level_2_threshold: 0.06
-  lowIntensity: 0.35
+  lowIntensity: 0.25
   lowBreathAmount: 0.05
-  criticalIntensity: 0.55
+  level_2_threshold: 0.06
+  criticalIntensity: 0.4
   criticalBreathAmount: 0.12
   breathDuration: 0.6
   lowHealthColor: {r: 0.6, g: 0, b: 0, a: 1}
@@ -8763,7 +8763,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4bbe9d7df4009a34bbe75f118614d7aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthAndDamageForPlayer
-  currentHealth: 100
+  currentHealth: 12
 --- !u!114 &1963894733
 MonoBehaviour:
   m_ObjectHideFlags: 0
