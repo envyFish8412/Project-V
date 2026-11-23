@@ -28,6 +28,11 @@ public class UnitControl : MonoBehaviour
     float nextRepathTime;
     float defaultStoppingDistance;
 
+    // Which tags each side may attack. Enemies also go after the player.
+    static readonly string[] EnemySideTargets = { "Unit", "Player" };
+    static readonly string[] SquadSideTargets = { "Enemy" };
+    string[] TargetTags => CompareTag("Enemy") ? EnemySideTargets : SquadSideTargets;
+
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -84,15 +89,17 @@ public class UnitControl : MonoBehaviour
     {
         GameObject closest = null;
         float closestSqrDistance = range * range;
-        string enemyTag = CompareTag("Enemy") ? "Unit" : "Enemy";
-        foreach (GameObject enemy in GameObject.FindGameObjectsWithTag(enemyTag))
+        foreach (string enemyTag in TargetTags)
         {
-            if (!IsAvailableEnemy(enemy)) continue;
-            float sqrDistance = (enemy.transform.position - center).sqrMagnitude;
-            if (sqrDistance <= closestSqrDistance)
+            foreach (GameObject enemy in GameObject.FindGameObjectsWithTag(enemyTag))
             {
-                closest = enemy;
-                closestSqrDistance = sqrDistance;
+                if (!IsAvailableEnemy(enemy)) continue;
+                float sqrDistance = (enemy.transform.position - center).sqrMagnitude;
+                if (sqrDistance <= closestSqrDistance)
+                {
+                    closest = enemy;
+                    closestSqrDistance = sqrDistance;
+                }
             }
         }
         return closest;
@@ -116,10 +123,14 @@ public class UnitControl : MonoBehaviour
 
     bool IsAvailableEnemy(GameObject enemy)
     {
-        string enemyTag = CompareTag("Enemy") ? "Unit" : "Enemy";
-        return enemy != null && enemy != gameObject && enemy.activeInHierarchy &&
-            enemy.CompareTag(enemyTag) &&
-            enemy.TryGetComponent<HealthAndDamage>(out var health) && health.getHealth() > 0f;
+        if (enemy == null || enemy == gameObject || !enemy.activeInHierarchy) return false;
+
+        bool tagMatches = false;
+        foreach (string enemyTag in TargetTags)
+            if (enemy.CompareTag(enemyTag)) { tagMatches = true; break; }
+
+        // IDamageable so both HealthAndDamage (units) and HealthAndDamageForPlayer (player) count.
+        return tagMatches && enemy.TryGetComponent<IDamageable>(out var health) && health.getHealth() > 0f;
     }
 
     bool CanNavigate()
