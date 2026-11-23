@@ -829,7 +829,25 @@ PlayerSettings:
   webGLCloseOnQuit: 0
   webWasm2023: 1
   webEnableSubmoduleStrippingCompatibility: 0
-  scriptingDefineSymbols: {}
+  scriptingDefineSymbols:
+    Android: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    EmbeddedLinux: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    GameCoreScarlett: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    GameCoreXboxOne: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    Kepler: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    LinuxHeadlessSimulation: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    Nintendo Switch: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    Nintendo Switch 2: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    PS4: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    PS5: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    QNX: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    Standalone: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    VisionOS: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    WebGL: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    Windows Store Apps: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    XboxOne: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    iPhone: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
+    tvOS: DOTWEEN;DOTWEEN_NOAUDIO;DOTWEEN_UITOOLKIT
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:
@@ -851,8 +869,8 @@ PlayerSettings:
   editorAssembliesCompatibilityLevel: 1
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: Project V
-  metroPackageVersion: 
+  metroPackageName: ProjectV
+  metroPackageVersion: 1.0.0.0
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
@@ -860,7 +878,7 @@ PlayerSettings:
   metroCertificateNotAfter: 0000000000000000
   metroApplicationDescription: Project V
   wsaImages: {}
-  metroTileShortName: 
+  metroTileShortName: Project V
   metroTileShowName: 0
   metroMediumTileShowName: 0
   metroLargeTileShowName: 0
@@ -926,7 +944,7 @@ PlayerSettings:
   qnxGraphicConfPath: 
   apiCompatibilityLevel: 6
   captureStartupLogs: {}
-  activeInputHandler: 1
+  activeInputHandler: 2
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
   cloudProjectId: 
