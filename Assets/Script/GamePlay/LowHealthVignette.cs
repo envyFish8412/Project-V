@@ -16,14 +16,14 @@ public class LowHealthVignette : MonoBehaviour
 
 
     [Header("Level 1")]
-    [Range(0f, 1f)] public float level_1_threshold = 0.15f;
-    [Range(0f, 1f)] public float lowIntensity = 0.35f;
+    [Range(0f, 1f)] public float level_1_threshold = 0.5f;
+    [Range(0f, 1f)] public float lowIntensity = 0.25f;
     [Tooltip("Extra intensity added at the peak of each breath.")]
     [Range(0f, 0.5f)] public float lowBreathAmount = 0.05f;
 
     [Header("Level 2")]
-    [Range(0f, 1f)] public float level_2_threshold = 0.06f;
-    [Range(0f, 1f)] public float criticalIntensity = 0.55f;
+    [Range(0f, 1f)] public float level_2_threshold = 0.2f;
+    [Range(0f, 1f)] public float criticalIntensity = 0.4f;
     [Range(0f, 0.5f)] public float criticalBreathAmount = 0.12f;
 
     [Header("Animation")]

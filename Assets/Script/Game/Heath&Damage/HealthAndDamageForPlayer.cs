@@ -10,10 +10,25 @@ using UnityEngine;
 
 public class HealthAndDamageForPlayer : MonoBehaviour, IDamageable
 {
-    float maxHealth = 100f;
+    float maxHealth = 20f;
     [SerializeField]
     private float currentHealth;
     bool isDead;
+
+    [Header("Breath Regen")]
+    [SerializeField] private bool enableRegen = true;
+    [Tooltip("Seconds without taking damage before regen starts")]
+    [SerializeField, Min(0f)] private float regenDelay = 4f;
+    [Tooltip("HP restored per second while regenerating")]
+    [SerializeField, Min(0f)] private float regenPerSecond = 2f;
+
+    float lastDamageTime = float.NegativeInfinity;
+
+    public bool RegenEnabled
+    {
+        get => enableRegen;
+        set => enableRegen = value;
+    }
 
     /// Raised once when the player dies (HP <= 0). Used by GameFlowManager for Game Over.
     public static event Action PlayerDied;
@@ -21,6 +36,13 @@ public class HealthAndDamageForPlayer : MonoBehaviour, IDamageable
     private void Awake()
     {
         currentHealth = maxHealth;
+    }
+
+    private void Update()
+    {
+        if (!enableRegen || isDead || currentHealth >= maxHealth) return;
+        if (Time.time - lastDamageTime < regenDelay) return;
+        heal(regenPerSecond * Time.deltaTime);
     }
 
     public float getHealth()
@@ -56,6 +78,7 @@ public class HealthAndDamageForPlayer : MonoBehaviour, IDamageable
     {
         Debug.Log(gameObject.name + " is taking damage:" + damage);
         currentHealth -= damage;
+        lastDamageTime = Time.time;
         if (currentHealth <= 0)
         {
             Die();

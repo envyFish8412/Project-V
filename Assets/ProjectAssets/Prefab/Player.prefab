@@ -46,7 +46,6 @@ GameObject:
   - component: {fileID: 6846906840552676513}
   - component: {fileID: 1570069891348488771}
   - component: {fileID: 1577888929204465430}
-  - component: {fileID: 5034688876662584025}
   m_Layer: 3
   m_Name: Player
   m_TagString: Player
@@ -62,7 +61,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4545398092818196506}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -6.77, y: 1.1400001, z: -5.1000004}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -162,7 +161,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4bbe9d7df4009a34bbe75f118614d7aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthAndDamageForPlayer
-  currentHealth: 100
+  currentHealth: 20
 --- !u!114 &1570069891348488771
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -205,33 +204,6 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &5034688876662584025
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4545398092818196506}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 1
-  m_Constraints: 112
-  m_CollisionDetection: 1
 --- !u!1 &8461136556444456520
 GameObject:
   m_ObjectHideFlags: 0
@@ -368,7 +340,7 @@ MonoBehaviour:
   magazineSize: 100
   bulletsPerTap: 1
   allowButtonHold: 1
-  playerRb: {fileID: 5034688876662584025}
+  playerRb: {fileID: 0}
   recoilForce: 0
   fpsCam: {fileID: 6961246880605490578}
   attackPoint: {fileID: 870024031898799206}

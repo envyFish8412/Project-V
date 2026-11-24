@@ -10,7 +10,7 @@ public class Gate : MonoBehaviour
     private void Awake()
     {
         Health = GetComponent<HealthAndDamage>();
-        Health.SetMaxHealth(100);
+        Health.SetMaxHealth(20);
         SetBreakable(false);
     }
 
