@@ -129,7 +129,13 @@ public class ProjectileGun : MonoBehaviour
             allowInvoke = false;
 
             //Add recoil to player (should only be called once)
-            playerRb.AddForce(-directionWithSpread.normalized * recoilForce, ForceMode.Impulse);
+            if (playerRb != null && recoilForce > 0f)
+{
+            playerRb.AddForce(
+                -directionWithSpread.normalized * recoilForce,
+                ForceMode.Impulse
+            );
+        }
         }
 
         //if more than one bulletsPerTap make sure to repeat shoot function
