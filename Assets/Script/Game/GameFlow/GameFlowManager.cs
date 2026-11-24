@@ -59,6 +59,7 @@ public class GameFlowManager : MonoBehaviour
     public event Action OnReinforcementAvailable;
 
     private readonly HashSet<HealthAndDamage> aliveEnemies = new HashSet<HealthAndDamage>();
+    private int spawnPointOffset;
 
     private LevelData.Zone CurrentZone => level.zones[zoneIndex];
     private Gate CurrentGate => zoneIndex < zoneRefs.Count ? zoneRefs[zoneIndex].gate : null;
@@ -120,6 +121,7 @@ public class GameFlowManager : MonoBehaviour
     {
         zoneIndex = index;
         waveIndex = 0;
+        spawnPointOffset = 0;
         wavesCleared = false;
         waveScheduled = false;
         aliveEnemies.Clear();
@@ -165,10 +167,11 @@ public class GameFlowManager : MonoBehaviour
 
         for (int i = 0; i < wave.count; i++)
         {
-            Transform p = points[i % points.Length];
+            Transform p = points[(spawnPointOffset + i) % points.Length];
             GameObject enemy = Instantiate(wave.enemyPrefab, p.position, p.rotation);
             if (enemy.TryGetComponent<HealthAndDamage>(out var hnd)) aliveEnemies.Add(hnd);
         }
+        spawnPointOffset = (spawnPointOffset + wave.count) % points.Length;
     }
 
     private void ZoneClear()
