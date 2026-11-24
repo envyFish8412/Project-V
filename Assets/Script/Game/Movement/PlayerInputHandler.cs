@@ -153,14 +153,21 @@ public class PlayerInputHandler : MonoBehaviour
     }
 
     // PlayerInputHandler.cs:252
+    
     public int GetSelectUnitTypeInput()
     {
-        if (Press1Action.WasPressedThisFrame()) return 1;
-        if (Press2Action.WasPressedThisFrame()) return 2;
-        if (Press3Action.WasPressedThisFrame()) return 3;
-        return 0;
+        if (Press1Action != null && Press1Action.WasPressedThisFrame())
+            return 1;
 
+        if (Press2Action != null && Press2Action.WasPressedThisFrame())
+            return 2;
+
+        if (Press3Action != null && Press3Action.WasPressedThisFrame())
+            return 3;
+
+        return 0;
     }
+
     public string GetCommandInput()
     {
         if (CommandF.WasPressedThisFrame()) return "F";
@@ -169,10 +176,17 @@ public class PlayerInputHandler : MonoBehaviour
         return null;
     }
 
-    public bool IsPressedCommandWheel()
-    {
-        return CommandWheelAction.IsPressed();
-    }
+    
+        public bool IsPressedCommandWheel()
+        {
+            if (CommandWheelAction == null)
+            {
+                return false;
+            }
+
+            return CommandWheelAction.IsPressed();
+        }
+
 
 
 
