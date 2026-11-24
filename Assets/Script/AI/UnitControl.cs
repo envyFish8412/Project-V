@@ -23,10 +23,21 @@ public class UnitControl : MonoBehaviour
 
     [SerializeField, Min(0f)] private float attackRange = 2f;
     [SerializeField, Min(0.01f)] private float attackInterval = 0.75f;
+    [Tooltip("Player distance is scaled by (1 + weight) when picking a target, so squad units are preferred")]
+    [SerializeField, Min(0f)] private float playerDistanceWeight = 1f;
+
+    [Header("Idle")]
+    [Tooltip("Max radius of this unit's slot around a shared anchor")]
+    [SerializeField, Min(0f)] private float formationSpread = 2.5f;
 
     float nextAttackTime;
     float nextRepathTime;
     float defaultStoppingDistance;
+
+    Vector3 slotOffset;
+    Vector3 idlePoint;
+    bool hasIdlePoint;
+    float wanderAt = -1f;
 
     // Which tags each side may attack. Enemies also go after the player.
     static readonly string[] EnemySideTargets = { "Unit", "Player" };
@@ -38,6 +49,14 @@ public class UnitControl : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         hnd = GetComponent<HealthAndDamage>();
         defaultStoppingDistance = agent.stoppingDistance;
+
+        // Uniform point in an annulus so slots rarely overlap
+        float angle = Random.value * Mathf.PI * 2f;
+        float radius = formationSpread * Mathf.Sqrt(Random.Range(0.2f, 1f));
+        slotOffset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+
+        // Equal priorities make agents deadlock instead of yielding
+        agent.avoidancePriority = Random.Range(40, 60);
     }
     void Start()
     {
@@ -66,18 +85,62 @@ public class UnitControl : MonoBehaviour
 
         // 2. Look for a new enemy around the ANCHOR, not around ourselves
         if (target == null && !p.ignoreEnemies)
-            target = FindClosestEnemy(anchor, p.searchRange);
+            target = FindBestTarget(anchor, p.searchRange);
 
-        // 3. Have a target: chase and hit it. No target: go back to the anchor
+        // 3. Have a target: chase and hit it. No target: idle around the anchor
         if (target != null)
         {
+            hasIdlePoint = false;
             AttackOrChase(target);
         }
         else
         {
-            if (CanNavigate()) agent.stoppingDistance = defaultStoppingDistance;
-            Chase(anchor);
+            Idle(anchor, p);
         }
+    }
+
+    void Idle(Vector3 anchor, CommandProfile p)
+    {
+        if (!CanNavigate()) return;
+        agent.stoppingDistance = defaultStoppingDistance;
+
+        Vector3 slot = p.anchor == CommandAnchor.CurrentPosition ? anchor : anchor + slotOffset;
+        float drift = p.wanderRadius + 1f;
+
+        // Reclaim the slot on first idle or when a moving anchor drags it away
+        if (!hasIdlePoint || (idlePoint - slot).sqrMagnitude > drift * drift)
+        {
+            idlePoint = slot;
+            hasIdlePoint = true;
+            wanderAt = -1f;
+        }
+        else if (p.wanderRadius > 0f && HasArrived())
+        {
+            if (wanderAt < 0f)
+                wanderAt = Time.time + Random.Range(p.wanderPause.x, p.wanderPause.y);
+            else if (Time.time >= wanderAt && TryGetWanderPoint(slot, p.wanderRadius, out Vector3 point))
+            {
+                idlePoint = point;
+                wanderAt = -1f;
+            }
+        }
+
+        Chase(idlePoint);
+    }
+
+    bool HasArrived()
+    {
+        return !agent.pathPending &&
+               (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance + 0.1f);
+    }
+
+    static bool TryGetWanderPoint(Vector3 center, float radius, out Vector3 point)
+    {
+        Vector2 offset = Random.insideUnitCircle * radius;
+        Vector3 candidate = center + new Vector3(offset.x, 0f, offset.y);
+        bool found = NavMesh.SamplePosition(candidate, out NavMeshHit hit, radius, NavMesh.AllAreas);
+        point = hit.position;
+        return found;
     }
 
     bool IsWithinRange(Vector3 position, Vector3 center, float range)
@@ -85,24 +148,30 @@ public class UnitControl : MonoBehaviour
         return range >= 0f && (position - center).sqrMagnitude <= range * range;
     }
 
-    GameObject FindClosestEnemy(Vector3 center, float range)
+    // Lowest weighted distance wins; range is checked on the raw distance
+    GameObject FindBestTarget(Vector3 center, float range)
     {
-        GameObject closest = null;
-        float closestSqrDistance = range * range;
+        GameObject best = null;
+        float bestScore = float.MaxValue;
+        float sqrRange = range * range;
         foreach (string enemyTag in TargetTags)
         {
+            float weight = enemyTag == "Player" ? 1f + playerDistanceWeight : 1f;
             foreach (GameObject enemy in GameObject.FindGameObjectsWithTag(enemyTag))
             {
                 if (!IsAvailableEnemy(enemy)) continue;
                 float sqrDistance = (enemy.transform.position - center).sqrMagnitude;
-                if (sqrDistance <= closestSqrDistance)
+                if (sqrDistance > sqrRange) continue;
+
+                float score = Mathf.Sqrt(sqrDistance) * weight;
+                if (score < bestScore)
                 {
-                    closest = enemy;
-                    closestSqrDistance = sqrDistance;
+                    best = enemy;
+                    bestScore = score;
                 }
             }
         }
-        return closest;
+        return best;
     }
 
     void AttackOrChase(GameObject enemy)
@@ -158,6 +227,7 @@ public class UnitControl : MonoBehaviour
     {
         order = newOrder;
         target = null;
+        hasIdlePoint = false;
     }
 
 }

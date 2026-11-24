@@ -30,6 +30,8 @@ public class CommandWheel : MonoBehaviour
 
     [Header("Command Visual")]
     public TextMeshProUGUI tmp;
+    [Tooltip("Shows which units the command will be issued to")]
+    public TextMeshProUGUI targetText;
     public Image commandImage1;
     public Image commandImage2;
     public Image commandImage3;
@@ -60,6 +62,12 @@ public class CommandWheel : MonoBehaviour
 
         wheelRoot.gameObject.SetActive(false);
         tmp.text = "Empty";
+        if (targetText) targetText.gameObject.SetActive(false);
+    }
+
+    public void SetTargetLabel(string label)
+    {
+        if (targetText) targetText.text = label;
     }
 
     void Update()
@@ -104,6 +112,7 @@ public class CommandWheel : MonoBehaviour
 
 
         tmp.gameObject.SetActive(true);
+        if (targetText) targetText.gameObject.SetActive(true);
         cursorDot.gameObject.SetActive(true);
         UpdateCursorVisual();
         input.lookLocked = true;
@@ -139,6 +148,7 @@ public class CommandWheel : MonoBehaviour
         wheelRoot.gameObject.SetActive(false);
         input.lookLocked = false;
         tmp.gameObject.SetActive(false);
+        if (targetText) targetText.gameObject.SetActive(false);
         if (selectedIndex != -1) OnCommandSelected?.Invoke(commandList[selectedIndex]);
         SetHighlight(selectedIndex, false);
         selectedIndex = -1;

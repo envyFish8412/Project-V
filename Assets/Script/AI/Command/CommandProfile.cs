@@ -33,6 +33,12 @@ public class CommandProfile : ScriptableObject
     [Tooltip("If true, the unit never engages and only moves to the anchor")]
     public bool ignoreEnemies;
 
+    [Header("Idle")]
+    [Tooltip("Wander radius around the unit's slot while idle; 0 keeps it in place")]
+    [Min(0f)] public float wanderRadius = 3f;
+    [Tooltip("Random pause (min, max) in seconds between wander moves")]
+    public Vector2 wanderPause = new Vector2(1.5f, 4f);
+
 }
 
 /// <summary>

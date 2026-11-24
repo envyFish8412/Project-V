@@ -32,6 +32,14 @@ public class FUnitSelector : MonoBehaviour
     [Header("Command Profiles (keyboard shortcuts)")]
 
     public CommandWheel commandWheel;
+
+    squadType? selectedType; // null = all squad units
+
+    void Start()
+    {
+        RefreshLabel();
+    }
+
     void OnEnable()
     {
         commandWheel.OnCommandSelected += ExecuteWheelCommand;
@@ -48,13 +56,17 @@ public class FUnitSelector : MonoBehaviour
 
     void Issue(CommandProfile profile)
     {
-        if (selectedUnits == null || profile == null) return;
+        if (profile == null) return;
+
+        // Re-query so units spawned after the selection are included
+        if (selectedType.HasValue) selectedUnits = selectUnitWithType(selectedType.Value);
+        GameObject[] units = selectedType.HasValue ? selectedUnits : GameObject.FindGameObjectsWithTag("Unit");
 
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         Transform playerTransform = player != null ? player.transform : null;
         Vector3 aimPoint = GetAimPoint(playerTransform);
 
-        foreach (var unit in selectedUnits)
+        foreach (var unit in units)
         {
             if (unit == null) continue;
             if (unit.TryGetComponent<UnitControl>(out var control))
@@ -81,12 +93,8 @@ public class FUnitSelector : MonoBehaviour
         allUnits = GameObject.FindGameObjectsWithTag("Unit");
         foreach (var item in allUnits)
         {
-            //add item to selectedUnits
             if (item.GetComponent<UnitControl>().squadType == type)
-            {
                 unitsOfType.Add(item);
-                Debug.Log("Selected unit: " + item.name + " of type: " + type);
-            }
         }
         return unitsOfType.ToArray();
     }
@@ -99,22 +107,29 @@ public class FUnitSelector : MonoBehaviour
 
     void fillSelectedUnitsFromInput(int selectInput)
     {
-        if (selectInput == 1)
-        {
-            selectedUnits = null;
-            selectedUnits = selectUnitWithType(squadType.typeA);
-        }
-        else if (selectInput == 2)
-        {
-            selectedUnits = null;
+        if (selectInput < 1 || selectInput > 3) return;
+        squadType type = (squadType)(selectInput - 1);
 
-            selectedUnits = selectUnitWithType(squadType.typeB);
-        }
-        else if (selectInput == 3)
+        // Pressing the active squad's key again returns to all units
+        if (selectedType == type)
         {
+            selectedType = null;
             selectedUnits = null;
-            selectedUnits = selectUnitWithType(squadType.typeC);
         }
+        else
+        {
+            selectedType = type;
+            selectedUnits = selectUnitWithType(type);
+        }
+        RefreshLabel();
+    }
+
+    void RefreshLabel()
+    {
+        if (commandWheel == null) return;
+        commandWheel.SetTargetLabel(selectedType.HasValue
+            ? "Squad " + (char)('A' + (int)selectedType.Value)
+            : "All Units");
     }
 
 

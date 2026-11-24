@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using TMPro;
+using UnityEngine.InputSystem;
 
 public class ProjectileGun : MonoBehaviour
 {
@@ -34,11 +35,18 @@ public class ProjectileGun : MonoBehaviour
 
     public bool allowInvoke = true;
 
+    InputAction shootAction, reloadAction;
+
     private void Awake()
     {
         //make sure magazine is full
         bulletsLeft = magazineSize;
         readyToShoot = true;
+
+        shootAction = InputSystem.actions.FindAction("Shoot");
+        reloadAction = InputSystem.actions.FindAction("Reload");
+        shootAction.Enable();
+        reloadAction.Enable();
     }
 
     private void Update()
@@ -52,11 +60,11 @@ public class ProjectileGun : MonoBehaviour
     private void MyInput()
     {
         //Check if allowed to hold down button and take corresponding input
-        if (allowButtonHold) shooting = Input.GetKey(KeyCode.Mouse0);
-        else shooting = Input.GetKeyDown(KeyCode.Mouse0);
+        if (allowButtonHold) shooting = shootAction.IsPressed();
+        else shooting = shootAction.WasPressedThisFrame();
 
         //Reloading 
-        if (Input.GetKeyDown(KeyCode.R) && bulletsLeft < magazineSize && !reloading) Reload();
+        if (reloadAction.WasPressedThisFrame() && bulletsLeft < magazineSize && !reloading) Reload();
         //Reload automatically when trying to shoot without ammo
         if (readyToShoot && shooting && !reloading && bulletsLeft <= 0) Reload();
 

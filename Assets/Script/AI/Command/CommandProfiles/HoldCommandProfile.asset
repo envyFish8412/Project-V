@@ -18,3 +18,5 @@ MonoBehaviour:
   searchRange: 15
   leash: 20
   ignoreEnemies: 0
+  wanderRadius: 0
+  wanderPause: {x: 1.5, y: 4}
