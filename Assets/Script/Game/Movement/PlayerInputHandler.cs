@@ -326,7 +326,6 @@ public class PlayerInputHandler : MonoBehaviour
         {
             Collider hit = ceilingHits[i];
 
-            // Ignore the player's own colliders
             if (hit == null ||
                 hit == controller ||
                 hit.transform.IsChildOf(transform))
