@@ -22,6 +22,8 @@ public class PauseMenu : MonoBehaviour
         shownX= pausePanel.anchoredPosition.x;
         hiddenX = shownX-800f;
         pausePanel.anchoredPosition = new Vector2(hiddenX, pausePanel.anchoredPosition.y);
+        pauseMenuGroup.interactable = false;
+        pauseMenuGroup.blocksRaycasts = false;
     }
 
     // Update is called once per frame
@@ -29,25 +31,15 @@ public class PauseMenu : MonoBehaviour
     {
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            isPaused = !isPaused;
 
             if(isPaused)
             {
+                Resume();
             
-                Time.timeScale= 0f;
-                pauseBlur.SetActive(true);
-                hudCanvas.SetActive(false);
-                Cursor.lockState= CursorLockMode.None;
-                Cursor.visible = true;
             }
             else
             {
-            
-                Time.timeScale = 1f;
-                pauseBlur.SetActive(false);
-                hudCanvas.SetActive(true);
-                Cursor.lockState= CursorLockMode.Locked;
-                Cursor.visible = false;
+                Pause();
             }
         }
         float targetAlpha= 0f;
@@ -62,5 +54,28 @@ public class PauseMenu : MonoBehaviour
 
         float newX = Mathf.MoveTowards(pausePanel.anchoredPosition.x, targetX,slideSpeed*Time.unscaledDeltaTime);
         pausePanel.anchoredPosition= new Vector2(newX, pausePanel.anchoredPosition.y);
+    }
+    public void Pause()
+    {
+        isPaused=true;
+        Time.timeScale= 0f;
+        pauseBlur.SetActive(true);
+        hudCanvas.SetActive(false);
+        Cursor.lockState= CursorLockMode.None;
+        Cursor.visible = true;
+        pauseMenuGroup.interactable = true;
+        pauseMenuGroup.blocksRaycasts = true;
+
+    }
+    public void Resume()
+    {
+        isPaused= false;
+        Time.timeScale = 1f;
+        pauseBlur.SetActive(false);
+        hudCanvas.SetActive(true);
+        Cursor.lockState= CursorLockMode.Locked;
+        Cursor.visible = false;
+        pauseMenuGroup.interactable = false;
+        pauseMenuGroup.blocksRaycasts = false;
     }
 }
