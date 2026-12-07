@@ -13,7 +13,7 @@ public sealed class SupplyChest : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current?.eKey.wasPressedThisFrame == true)
+        if (Time.timeScale > 0f && Keyboard.current?.eKey.wasPressedThisFrame == true)
             TryOpen(player);
         if (IsOpen && lid != null)
             lid.localRotation = Quaternion.RotateTowards(lid.localRotation,
@@ -30,6 +30,11 @@ public sealed class SupplyChest : MonoBehaviour
             user.CurrentHealth <= 0f || user.CurrentHealth >= user.MaxHealth ||
             (user.transform.position - usePoint).sqrMagnitude > useDistance * useDistance)
             return false;
+        Vector3 interactionOrigin = user.transform.position + Vector3.up * 1.25f;
+        if (Physics.Linecast(interactionOrigin, usePoint, out RaycastHit hit, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform))
+            return false;
+
         user.Heal(healAmount);
         IsOpen = true;
         return true;

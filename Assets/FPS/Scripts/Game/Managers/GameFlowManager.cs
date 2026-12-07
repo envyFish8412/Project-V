@@ -29,6 +29,29 @@ namespace Unity.FPS.Game
 
 
         public bool GameIsEnding { get; private set; }
+        public bool UseCampaignResultNavigation { get; set; }
+
+        static string s_ResultScene;
+        static string s_RetryDestination;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetResultNavigation()
+        {
+            s_ResultScene = null;
+            s_RetryDestination = null;
+        }
+
+        // The existing win/lose screens can serve both the campaign and the stock demo.
+        public static string ResolveResultNavigation(string fallback)
+        {
+            if (s_ResultScene != SceneManager.GetActiveScene().name) return fallback;
+            string destination = fallback;
+            if (fallback == "MainScene") destination = s_RetryDestination;
+            else if (fallback == "IntroMenu") destination = "MainMenu";
+            else return fallback;
+            ResetResultNavigation();
+            return Application.CanStreamedLevelBeLoaded(destination) ? destination : fallback;
+        }
 
         float m_TimeLoadEndGameScene;
         string m_SceneToLoad;
@@ -103,6 +126,13 @@ namespace Unity.FPS.Game
             {
                 m_SceneToLoad = LoseSceneName;
                 m_TimeLoadEndGameScene = Time.time + EndSceneLoadDelay;
+            }
+
+            ResetResultNavigation();
+            if (UseCampaignResultNavigation && (!win || WinSceneName == "WinScene"))
+            {
+                s_ResultScene = m_SceneToLoad;
+                s_RetryDestination = win ? "Tutorial" : gameObject.scene.path;
             }
         }
 

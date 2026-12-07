@@ -16,7 +16,7 @@ public sealed class TutorialPracticeRange : MonoBehaviour
     [SerializeField] Transform supplyCrate;
     [SerializeField] Transform supplyLid;
     [SerializeField] Gate practiceBreach;
-    [SerializeField] string nextScene = "Assets/Scenes/Level 1 Redesign.unity";
+    [SerializeField] string nextScene = "Assets/Scenes/Level 1.unity";
 
     LevelFlowManager flow;
     CommandProfile standBy;

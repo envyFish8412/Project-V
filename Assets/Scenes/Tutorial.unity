@@ -12313,7 +12313,7 @@ MonoBehaviour:
   supplyCrate: {fileID: 125575743}
   supplyLid: {fileID: 331568897}
   practiceBreach: {fileID: 773581572}
-  nextScene: Assets/Scenes/Level 1 Redesign.unity
+  nextScene: Assets/Scenes/Level 1.unity
 --- !u!1 &1228407464
 GameObject:
   m_ObjectHideFlags: 0
