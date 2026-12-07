@@ -134,7 +134,7 @@ public class GameFlowManager : MonoBehaviour
             gate.SetBreakable(CurrentZone.winCondition == LevelData.ZoneWinCondition.DestroyGate &&
                               !CurrentZone.requireWavesClearedForGate);
 
-        ScheduleNextWave(0f); // First wave right away.
+        ScheduleNextWave(Mathf.Max(0f, CurrentZone.initialWaveDelay));
     }
 
     private void ScheduleNextWave(float delay)

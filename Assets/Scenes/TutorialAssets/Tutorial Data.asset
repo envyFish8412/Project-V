@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 279e349bc51710e449ce6ddfd512f7c5, type: 3}
+  m_Name: Tutorial Data
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  zones:
+  - zoneName: Movement
+    waves: []
+    delayBetweenWaves: 0
+    initialWaveDelay: 0
+    winCondition: 0
+    requireWavesClearedForGate: 1
+    failOnPlayerDeath: 1
+  - zoneName: Shooting Range
+    waves:
+    - enemyPrefab: {fileID: 5464253674383610882, guid: 3346d7c794bc3794284bde62491c1d74, type: 3}
+      count: 3
+    delayBetweenWaves: 0
+    initialWaveDelay: 0
+    winCondition: 0
+    requireWavesClearedForGate: 1
+    failOnPlayerDeath: 1
+  - zoneName: Squad Meetup
+    waves: []
+    delayBetweenWaves: 0
+    initialWaveDelay: 0
+    winCondition: 0
+    requireWavesClearedForGate: 1
+    failOnPlayerDeath: 1
+  - zoneName: Supplies
+    waves: []
+    delayBetweenWaves: 0
+    initialWaveDelay: 0
+    winCondition: 0
+    requireWavesClearedForGate: 1
+    failOnPlayerDeath: 1
+  - zoneName: Break the Wall
+    waves: []
+    delayBetweenWaves: 0
+    initialWaveDelay: 0
+    winCondition: 0
+    requireWavesClearedForGate: 1
+    failOnPlayerDeath: 1
+  - zoneName: First Fight
+    waves:
+    - enemyPrefab: {fileID: 7696192836830765329, guid: a9d7ae3cb5ce859459cbc9d3a0822c40, type: 3}
+      count: 2
+    - enemyPrefab: {fileID: 7696192836830765329, guid: a9d7ae3cb5ce859459cbc9d3a0822c40, type: 3}
+      count: 2
+    delayBetweenWaves: 2.1
+    initialWaveDelay: 3.5
+    winCondition: 0
+    requireWavesClearedForGate: 1
+    failOnPlayerDeath: 1
+  isFinalBattle: 0

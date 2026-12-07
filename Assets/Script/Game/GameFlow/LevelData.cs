@@ -29,6 +29,8 @@ public class LevelData : ScriptableObject
         public List<Wave> waves = new List<Wave>();
         [Tooltip("Time to wait for the next wave")]
         [Min(0f)] public float delayBetweenWaves = 2f;
+        [Tooltip("Time to look around before the first wave in this zone.")]
+        [Min(0f)] public float initialWaveDelay;
 
         [Header("Win Condition")]
         public ZoneWinCondition winCondition = ZoneWinCondition.DestroyGate;

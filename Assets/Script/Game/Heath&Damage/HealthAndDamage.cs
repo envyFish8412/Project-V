@@ -59,24 +59,31 @@ public class HealthAndDamage : MonoBehaviour, IDamageable
 
     public void takeDamage(float damage)
     {
-        //Debug.Log(gameObject.name + " is taking damage:" + damage);
-        currentHealth -= damage;
-
-        if (currentHealth <= 0)
-        {
-            Die();
-        }
+        if (!CanTakeDamage(damage)) return;
+        ApplyDamage(damage);
     }
 
     public void takeDamageWithCounterDamage(float damage, HealthAndDamage attacker)
     {
-        //Debug.Log(gameObject.name + " is taking damage:" + damage);
+        if (!CanTakeDamage(damage)) return;
+        if (attacker != null) attacker.takeDamage(damage * counterDamageRatio);
+        ApplyDamage(damage);
+    }
+
+    bool CanTakeDamage(float damage) => !isDead && damage > 0f &&
+        (!TryGetComponent<Gate>(out var gate) || gate.CanTakeCombatDamage);
+
+    internal void CompleteControlledGate(Gate gate)
+    {
+        if (!isDead && gate != null && gate.Health == this &&
+            gate.IsBreakable && !gate.CanTakeCombatDamage)
+            ApplyDamage(currentHealth + 1f);
+    }
+
+    void ApplyDamage(float damage)
+    {
         currentHealth -= damage;
-        attacker.takeDamage(damage * counterDamageRatio);
-        if (currentHealth <= 0)
-        {
-            Die();
-        }
+        if (currentHealth <= 0f) Die();
     }
     public bool attack(GameObject attackTarget, float damage, float maxDistance)
     {

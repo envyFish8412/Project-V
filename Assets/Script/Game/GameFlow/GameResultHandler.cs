@@ -38,7 +38,17 @@ public class GameResultHandler : MonoBehaviour
     {
         if (!restartPending || Time.time < restartTime) return;
         restartPending = false;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        var scene = gameObject.scene;
+#if UNITY_EDITOR
+        // Redesign drafts can be played directly without adding them to the build.
+        if (scene.buildIndex < 0 && !string.IsNullOrEmpty(scene.path))
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                scene.path, new LoadSceneParameters(LoadSceneMode.Single));
+            return;
+        }
+#endif
+        SceneManager.LoadScene(scene.buildIndex);
     }
 
     private void HandleLevelVictory()
