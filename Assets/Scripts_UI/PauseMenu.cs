@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class PauseMenu : MonoBehaviour
 {
@@ -77,5 +78,15 @@ public class PauseMenu : MonoBehaviour
         Cursor.visible = false;
         pauseMenuGroup.interactable = false;
         pauseMenuGroup.blocksRaycasts = false;
+    }
+    public void Restart()
+    {
+        Time.timeScale= 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+    public void QuitToMainMenu()
+    {
+        Time.timeScale= 1f;
+        SceneManager.LoadScene("MainMenu");
     }
 }
