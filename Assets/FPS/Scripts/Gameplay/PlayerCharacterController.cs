@@ -310,7 +310,7 @@ namespace Unity.FPS.Gameplay
             // character movement handling
             bool isSprinting = m_InputHandler.GetSprintInputHeld();
             {
-                if (IsSliding || m_KeepCrouchedAfterSlide)
+                if (IsSliding || m_KeepCrouchedAfterSlide || m_InputHandler.GetCrouchInputHeld())
                 {
                     isSprinting = false;
                 }
@@ -444,13 +444,10 @@ namespace Unity.FPS.Gameplay
             // A slide that ran out of speed while C was held stays crouched until release.
             if (m_KeepCrouchedAfterSlide)
             {
-                if (m_InputHandler.GetCrouchInputReleased())
+                if (!crouchInputHeld)
                 {
                     m_KeepCrouchedAfterSlide = false;
-                    if (!m_WasCrouchingBeforeSlide)
-                    {
-                        SetCrouchingState(false, false);
-                    }
+                    SetCrouchingState(false, false);
                 }
 
                 return;
@@ -462,12 +459,18 @@ namespace Unity.FPS.Gameplay
                 if (IsGrounded && horizontalSpeed >= SlideMinSpeed)
                 {
                     StartSliding();
+                    return;
                 }
-                else
-                {
-                    // Speed alone distinguishes a normal crouch from a slide.
-                    SetCrouchingState(!IsCrouching, false);
-                }
+            }
+
+            // Hold C to crouch; release to stand up (retrying each frame if blocked overhead).
+            if (crouchInputHeld && !IsCrouching)
+            {
+                SetCrouchingState(true, false);
+            }
+            else if (!crouchInputHeld && IsCrouching)
+            {
+                SetCrouchingState(false, false);
             }
         }
 
@@ -504,7 +507,7 @@ namespace Unity.FPS.Gameplay
             m_TargetCharacterHeight = CapsuleHeightCrouching;
             IsCrouching = true;
             m_KeepCrouchedAfterSlide = keepCrouched;
-            if (!keepCrouched && !m_WasCrouchingBeforeSlide)
+            if (!keepCrouched)
             {
                 SetCrouchingState(false, false);
             }

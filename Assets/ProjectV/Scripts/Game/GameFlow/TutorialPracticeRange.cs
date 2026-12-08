@@ -49,13 +49,14 @@ public sealed class TutorialPracticeRange : MonoBehaviour
     }
     void SquadCommandIssued(CommandProfile profile)
     {
-        if (flow.ZoneIndex == 2 && profile != null)
-        {
-            var selector = FindAnyObjectByType<FUnitSelector>();
-            if (selector != null &&
-                System.Array.Exists(selector.GetSelectedUnits() ?? GameObject.FindGameObjectsWithTag("Unit"), unit => unit != null && unit.activeInHierarchy))
-                squadPracticed = true;
-        }
+        if (flow.ZoneIndex != 2 || profile == null) return;
+
+        bool isFollowCommand = (followProfile != null && profile == followProfile)
+            || profile.anchor == CommandAnchor.Player
+            || string.Equals(profile.displayName, "Follow", StringComparison.OrdinalIgnoreCase);
+
+        if (isFollowCommand)
+            squadPracticed = true;
     }
     void OnDestroy() { if (standBy != null) Destroy(standBy); }
 

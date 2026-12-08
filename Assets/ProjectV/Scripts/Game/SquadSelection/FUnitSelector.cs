@@ -41,12 +41,16 @@ public class FUnitSelector : MonoBehaviour
 
     void OnEnable()
     {
-        commandWheel.OnCommandSelected += ExecuteWheelCommand;
+        if (commandWheel == null)
+            commandWheel = FindAnyObjectByType<CommandWheel>(FindObjectsInactive.Include);
+        if (commandWheel != null)
+            commandWheel.OnCommandSelected += ExecuteWheelCommand;
     }
 
     void OnDisable()
     {
-        commandWheel.OnCommandSelected -= ExecuteWheelCommand;
+        if (commandWheel != null)
+            commandWheel.OnCommandSelected -= ExecuteWheelCommand;
     }
     void ExecuteWheelCommand(CommandProfile profile)
     {
