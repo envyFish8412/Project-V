@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Unity.FPS.Game;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -132,12 +133,17 @@ public sealed class TutorialPracticeRange : MonoBehaviour
         yield return new WaitForSeconds(1.15f);
         if (prop != null)
         {
-            var seen = new System.Collections.Generic.HashSet<HealthAndDamage>();
+            var seen = new System.Collections.Generic.HashSet<Health>();
             foreach (var c in Physics.OverlapSphere(prop.transform.position, 3.6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                var target = c.GetComponentInParent<HealthAndDamage>();
+                var target = c.GetComponentInParent<Health>();
                 if (target != null && target.CompareTag("Enemy") && target.GetComponent<Gate>() == null && seen.Add(target))
-                    target.takeDamage(10f);
+                {
+                    if (target.TryGetComponent<Damageable>(out var damageable))
+                        damageable.InflictDamage(10f, false, gameObject);
+                    else
+                        target.TakeDamage(10f, gameObject);
+                }
             }
             Destroy(prop);
         }

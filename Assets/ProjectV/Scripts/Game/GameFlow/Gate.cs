@@ -50,6 +50,11 @@ public class Gate : MonoBehaviour
         }
     }
 
+    public void CompleteControlledGate()
+    {
+        HandleDie();
+    }
+
     private void HandleDie()
     {
         AnyDestroyed?.Invoke(this);

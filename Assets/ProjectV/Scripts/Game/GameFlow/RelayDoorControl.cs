@@ -72,6 +72,6 @@ public sealed class RelayDoorControl : MonoBehaviour
         }
         completed = true;
         if (gate != null)
-            gate.Health.CompleteControlledGate(gate);
+            gate.CompleteControlledGate();
     }
 }

@@ -28,11 +28,13 @@ public class EncounterZone : MonoBehaviour
     [Tooltip("If true, waits for the Player to enter a trigger Collider on this GameObject after the zone is armed.")]
     public bool waitForPlayerEnter = false;
     [Tooltip("If true, pre-placed enemy children start inactive and are enabled when this zone starts.")]
-    public bool activatePrePlacedOnStart = false;
+    public bool activatePrePlacedOnStart = true;
 
     [Header("Pacing")]
     [Tooltip("Max enemies alive in this zone at once (0 = unlimited). Spawning pauses until an enemy dies.")]
     [Min(0)] public int maxConcurrentAlive = 0;
+    [Tooltip("Seconds to wait before the first wave spawns after this zone begins.")]
+    [Min(0f)] public float initialWaveDelay = 0f;
     [Tooltip("Base delay in seconds after a wave's alive-threshold is met before spawning begins.")]
     [Min(0f)] public float delayBetweenWaves = 1.5f;
 
@@ -159,7 +161,8 @@ public class EncounterZone : MonoBehaviour
             if (health == null) continue;
             if (health.GetComponent<Gate>() != null) continue;
             if (health.CompareTag("Unit") || health.CompareTag("Player")) continue;
-            if (health.TryGetComponent<Actor>(out var actor) && actor.Affiliation == 0) continue;
+            // Enemy = 0, Friendly/Player = 1 (see UnitControl.Awake)
+            if (health.TryGetComponent<Actor>(out var actor) && actor.Affiliation != 0) continue;
 
             prePlacedEnemies.Add(health);
         }
@@ -170,7 +173,15 @@ public class EncounterZone : MonoBehaviour
         if (enemyHealth == null) return;
         if (aliveEnemies.Add(enemyHealth))
         {
-            enemyHealth.OnDie += () => aliveEnemies.Remove(enemyHealth);
+            enemyHealth.OnDie += () =>
+            {
+                aliveEnemies.Remove(enemyHealth);
+                // Static targets (e.g. tutorial targets) have no UnitControl or Gate to destroy them.
+                if (enemyHealth != null && !enemyHealth.TryGetComponent<UnitControl>(out _) && !enemyHealth.TryGetComponent<Gate>(out _))
+                {
+                    Destroy(enemyHealth.gameObject);
+                }
+            };
         }
     }
 
@@ -193,6 +204,11 @@ public class EncounterZone : MonoBehaviour
                 waveMap[spawner.waveNumber] = list;
             }
             list.Add(spawner);
+        }
+
+        if (waveMap.Count > 0 && initialWaveDelay > 0f)
+        {
+            yield return new WaitForSeconds(initialWaveDelay);
         }
 
         bool isFirstWave = true;
