@@ -44,6 +44,9 @@ public class LevelFlowManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        var player = GameObject.FindGameObjectWithTag("Player");
+        if (player && player.TryGetComponent<Health>(out _) && !player.TryGetComponent<IDamageable>(out _))
+            player.AddComponent<ArtPlayerDamageBridge>();
     }
 
     private void OnEnable()

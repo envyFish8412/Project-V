@@ -2,12 +2,13 @@ using System;
 using Unity.FPS.Game;
 using UnityEngine;
 
-/// A locked gate is untagged and invincible so neither units nor the player can break it;
-/// once breakable it is tagged "Enemy" and becomes damageable.
+/// A locked gate is untagged and invincible; combat gates become tagged "Enemy" and damageable when unlocked, while console-operated gates remain untagged.
 [RequireComponent(typeof(Health), typeof(Damageable))]
 public class Gate : MonoBehaviour
 {
+    [SerializeField] private bool attackableWhenUnlocked = true;
     public bool IsBreakable { get; private set; }
+    internal bool CanTakeCombatDamage => IsBreakable && attackableWhenUnlocked;
     public Health Health { get; private set; }
 
     public static event Action<Gate> AnyDestroyed;
@@ -42,10 +43,10 @@ public class Gate : MonoBehaviour
     public void SetBreakable(bool breakable)
     {
         IsBreakable = breakable;
-        gameObject.tag = breakable ? "Enemy" : "Untagged";
+        gameObject.tag = breakable && attackableWhenUnlocked ? "Enemy" : "Untagged";
         if (Health != null)
         {
-            Health.Invincible = !breakable;
+            Health.Invincible = !(breakable && attackableWhenUnlocked);
         }
     }
 
@@ -55,3 +56,4 @@ public class Gate : MonoBehaviour
         Destroy(gameObject);
     }
 }
+

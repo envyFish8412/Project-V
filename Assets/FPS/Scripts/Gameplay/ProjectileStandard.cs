@@ -237,6 +237,11 @@ namespace Unity.FPS.Gameplay
                 {
                     damageable.InflictDamage(Damage, false, m_ProjectileBase.Owner);
                 }
+                else
+                {
+                    var receiver = collider.GetComponentInParent<IProjectileDamageReceiver>();
+                    receiver?.ReceiveProjectileDamage(Damage, m_ProjectileBase.Owner);
+                }
             }
 
             // impact vfx

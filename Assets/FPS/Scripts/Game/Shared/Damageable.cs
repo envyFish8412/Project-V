@@ -2,6 +2,11 @@
 
 namespace Unity.FPS.Game
 {
+    public interface IProjectileDamageReceiver
+    {
+        void ReceiveProjectileDamage(float damage, GameObject source);
+    }
+
     public class Damageable : MonoBehaviour
     {
         [Tooltip("Multiplier to apply to the received damage")]

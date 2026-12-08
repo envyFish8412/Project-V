@@ -79,13 +79,13 @@ namespace Unity.FPS.UI
         void Update()
         {
             // Lock cursor when clicking outside of menu
-            if (!MenuRoot.activeSelf && Mouse.current.leftButton.wasPressedThisFrame)
+            if (!MenuRoot.activeSelf && Mouse.current?.leftButton.wasPressedThisFrame == true)
             {
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
             }
 
-            if (Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;

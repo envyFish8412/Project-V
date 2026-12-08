@@ -20,7 +20,7 @@ namespace Unity.FPS.UI
         
         void Update()
         {
-            if (EventSystem.current.currentSelectedGameObject == gameObject
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject
                 && m_SubmitAction.WasPressedThisFrame())
             {
                 LoadTargetScene();
@@ -29,7 +29,7 @@ namespace Unity.FPS.UI
 
         public void LoadTargetScene()
         {
-            SceneManager.LoadScene(SceneName);
+            SceneManager.LoadScene(GameFlowManager.ResolveResultNavigation(SceneName));
         }
     }
 }
