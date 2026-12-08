@@ -1,11 +1,6 @@
 /***
-  Zone Clear    : all waves of the current zone are killed
-                  (DestroyGate -> gate becomes breakable, ClearAllWaves -> zone complete)
-  Zone Complete : win condition of the zone met -> next zone
-  Level Victory : last zone completed
-  Game Victory  : last zone of a final-battle level completed
-  Game Over     : player dies (FPS PlayerDeathEvent; FPS GameFlowManager loads the lose scene)
-  Squad Death   : a squad unit dies -> not a loss; a reinforcement is allowed after a cooldown
+  Thin level coordinator that sequences scene EncounterZones and tracks
+  global win/lose state and squad reinforcement cooldowns.
 ***/
 
 using System;
@@ -17,40 +12,27 @@ public class LevelFlowManager : MonoBehaviour
 {
     public enum GameState { Playing, LevelVictory, GameVictory, GameOver }
 
-    [Serializable]
-    public class ZoneSceneRefs
-    {
-        public Transform[] spawnPoints;
-        [Tooltip("Needed if the zone's win condition is DestroyGate.")]
-        public Gate gate;
-    }
-
     public static LevelFlowManager Instance { get; private set; }
 
-    [Header("Data")]
-    public LevelData level;
-    public List<ZoneSceneRefs> zoneRefs = new List<ZoneSceneRefs>();
+    [Header("Zones (in progression order)")]
+    public List<EncounterZone> zones = new List<EncounterZone>();
 
-    [Header("Do not change")]
+    [Tooltip("If true, completing the last zone triggers Game Victory.")]
+    public bool isFinalBattle;
 
+    [Header("Squad Reinforcements")]
     [Tooltip("Seconds after a squad unit dies before a reinforcement is allowed.")]
     [Min(0f)] public float reinforceCooldown = 15f;
 
-    [Header("Do not change")]
-    GameState state = GameState.Playing;
-
-    [SerializeField] int zoneIndex;
-    [SerializeField] int waveIndex;
-    [SerializeField] bool wavesCleared;
-    [SerializeField] bool waveScheduled;
-    [SerializeField] float nextWaveTime;
-    [SerializeField] int pendingReinforcements;
-    [SerializeField] List<float> reinforceReadyTimes = new List<float>();
+    [Header("Runtime State (read-only)")]
+    [SerializeField] private GameState state = GameState.Playing;
+    [SerializeField] private int zoneIndex;
+    [SerializeField] private int pendingReinforcements;
+    [SerializeField] private List<float> reinforceReadyTimes = new List<float>();
 
     public GameState State => state;
     public int ZoneIndex => zoneIndex;
     public int PendingReinforcements => pendingReinforcements;
-
 
     public event Action<int> OnZoneCleared;
     public event Action<int> OnZoneCompleted;
@@ -59,12 +41,6 @@ public class LevelFlowManager : MonoBehaviour
     public event Action OnGameOver;
     public event Action OnReinforcementAvailable;
 
-    private readonly HashSet<HealthAndDamage> aliveEnemies = new HashSet<HealthAndDamage>();
-    private int spawnPointOffset;
-
-    private LevelData.Zone CurrentZone => level.zones[zoneIndex];
-    private Gate CurrentGate => zoneIndex < zoneRefs.Count ? zoneRefs[zoneIndex].gate : null;
-
     private void Awake()
     {
         Instance = this;
@@ -72,167 +48,106 @@ public class LevelFlowManager : MonoBehaviour
 
     private void OnEnable()
     {
-        HealthAndDamage.AnyDied += HandleUnitDied;
+        UnitControl.AnyDied += HandleSquadUnitDied;
         EventManager.AddListener<PlayerDeathEvent>(HandlePlayerDied);
+
+        foreach (EncounterZone zone in zones)
+        {
+            if (zone == null) continue;
+            zone.OnEnemiesCleared += HandleZoneCleared;
+            zone.OnCompleted += HandleZoneCompleted;
+        }
     }
 
     private void OnDisable()
     {
-        HealthAndDamage.AnyDied -= HandleUnitDied;
+        UnitControl.AnyDied -= HandleSquadUnitDied;
         EventManager.RemoveListener<PlayerDeathEvent>(HandlePlayerDied);
+
+        foreach (EncounterZone zone in zones)
+        {
+            if (zone == null) continue;
+            zone.OnEnemiesCleared -= HandleZoneCleared;
+            zone.OnCompleted -= HandleZoneCompleted;
+        }
+
         if (Instance == this) Instance = null;
     }
 
     private void Start()
     {
-        if (level == null || level.zones.Count == 0)
+        if (zones == null || zones.Count == 0)
         {
-            Debug.LogError("[GameFlow] No LevelData / zones assigned.");
+            Debug.LogError("[GameFlow] No EncounterZones assigned.");
             enabled = false;
             return;
         }
+
         StartZone(0);
     }
 
     private void Update()
     {
         if (state == GameState.GameOver) return;
-
         TickReinforcements();
-
-        if (state != GameState.Playing || wavesCleared) return;
-
-        // Waiting for the scheduled wave.
-        if (waveScheduled)
-        {
-            if (Time.time < nextWaveTime) return;
-            waveScheduled = false;
-            SpawnNextWave();
-            return;
-        }
-
-        // Also catches enemies removed without going through Die().
-        aliveEnemies.RemoveWhere(e => e == null);
-        if (aliveEnemies.Count == 0) ScheduleNextWave(CurrentZone.delayBetweenWaves);
     }
-
-    // ---------- Zone / wave flow ----------
 
     private void StartZone(int index)
     {
         zoneIndex = index;
-        waveIndex = 0;
-        spawnPointOffset = 0;
-        wavesCleared = false;
-        waveScheduled = false;
-        aliveEnemies.Clear();
         state = GameState.Playing;
-        Debug.Log($"[GameFlow] Zone {zoneIndex + 1}/{level.zones.Count} '{CurrentZone.zoneName}' started");
 
-        // Gate open from the start if the zone does not require clearing waves first.
-        Gate gate = CurrentGate;
-        if (gate != null)
-            gate.SetBreakable(CurrentZone.winCondition == LevelData.ZoneWinCondition.DestroyGate &&
-                              !CurrentZone.requireWavesClearedForGate);
-
-        ScheduleNextWave(0f); // First wave right away.
-    }
-
-    private void ScheduleNextWave(float delay)
-    {
-        if (waveIndex >= CurrentZone.waves.Count)
+        EncounterZone zone = zones[zoneIndex];
+        if (zone == null)
         {
-            ZoneClear();
-            return;
-        }
-        waveScheduled = true;
-        nextWaveTime = Time.time + delay;
-    }
-
-    private void SpawnNextWave()
-    {
-        LevelData.Zone zone = CurrentZone;
-        SpawnWave(zone.waves[waveIndex]);
-        Debug.Log($"[GameFlow] Wave {waveIndex + 1}/{zone.waves.Count} spawned");
-        waveIndex++;
-    }
-
-    private void SpawnWave(LevelData.Wave wave)
-    {
-        Transform[] points = zoneIndex < zoneRefs.Count ? zoneRefs[zoneIndex].spawnPoints : null;
-        if (wave.enemyPrefab == null || points == null || points.Length == 0)
-        {
-            Debug.LogWarning($"[GameFlow] Zone {zoneIndex + 1}: missing enemy prefab or spawn points, wave skipped.");
+            Debug.LogWarning($"[GameFlow] Zone at index {zoneIndex} is null, advancing.");
+            AdvanceOrWin();
             return;
         }
 
-        for (int i = 0; i < wave.count; i++)
-        {
-            Transform p = points[(spawnPointOffset + i) % points.Length];
-            GameObject enemy = Instantiate(wave.enemyPrefab, p.position, p.rotation);
-            if (enemy.TryGetComponent<HealthAndDamage>(out var hnd)) aliveEnemies.Add(hnd);
-        }
-        spawnPointOffset = (spawnPointOffset + wave.count) % points.Length;
+        zone.Arm();
     }
 
-    private void ZoneClear()
+    private void HandleZoneCleared(EncounterZone zone)
     {
-        wavesCleared = true;
-        Debug.Log($"[GameFlow] ZONE CLEAR ({zoneIndex + 1}) - all waves eliminated");
-        OnZoneCleared?.Invoke(zoneIndex);
-
-        if (CurrentZone.winCondition == LevelData.ZoneWinCondition.ClearAllWaves)
-        {
-            ZoneComplete();
-            return;
-        }
-
-        // DestroyGate: open the gate now. No gate set up -> go straight to the next zone.
-        Gate gate = CurrentGate;
-        if (gate != null)
-        {
-            gate.SetBreakable(true);
-            Debug.Log("[GameFlow] Gate is now breakable");
-        }
-        else ZoneComplete();
+        int index = zones.IndexOf(zone);
+        if (index >= 0) OnZoneCleared?.Invoke(index);
     }
 
-    private void ZoneComplete()
+    private void HandleZoneCompleted(EncounterZone zone)
     {
-        Debug.Log($"[GameFlow] ZONE COMPLETE ({zoneIndex + 1})");
-        OnZoneCompleted?.Invoke(zoneIndex);
+        if (state != GameState.Playing) return;
+        int index = zones.IndexOf(zone);
+        if (index != zoneIndex) return;
 
-        if (zoneIndex + 1 < level.zones.Count) StartZone(zoneIndex + 1);
-        else LevelVictory();
+        OnZoneCompleted?.Invoke(index);
+        AdvanceOrWin();
     }
 
+    private void AdvanceOrWin()
+    {
+        if (zoneIndex + 1 < zones.Count)
+        {
+            StartZone(zoneIndex + 1);
+        }
+        else
+        {
+            LevelVictory();
+        }
+    }
 
     // ---------- Death handlers ----------
 
-    // Stops waves; the lose scene itself is handled by FPS GameFlowManager
     private void HandlePlayerDied(PlayerDeathEvent evt)
     {
         if (state != GameState.Playing) return;
         GameOver();
     }
 
-    private void HandleUnitDied(HealthAndDamage unit)
+    private void HandleSquadUnitDied(UnitControl unit)
     {
         if (state != GameState.Playing) return;
-
-        // Gate destroyed while breakable -> zone complete.
-        Gate gate = CurrentGate;
-        if (gate != null && unit == gate.Health)
-        {
-            if (gate.IsBreakable && CurrentZone.winCondition == LevelData.ZoneWinCondition.DestroyGate)
-                ZoneComplete();
-            return;
-        }
-
-        if (aliveEnemies.Remove(unit)) return;
-
-        // Squad unit died: not a loss, allow a reinforcement after the cooldown.
-        if (unit.CompareTag("Unit"))
+        if (unit != null && unit.CompareTag("Unit"))
         {
             Debug.Log($"[GameFlow] Squad member {unit.name} died - reinforcement in {reinforceCooldown}s");
             reinforceReadyTimes.Add(Time.time + reinforceCooldown);
@@ -243,7 +158,6 @@ public class LevelFlowManager : MonoBehaviour
 
     private void TickReinforcements()
     {
-        // One timestamp per dead squad member, so several deaths each get their own cooldown.
         for (int i = reinforceReadyTimes.Count - 1; i >= 0; i--)
         {
             if (Time.time < reinforceReadyTimes[i]) continue;
@@ -254,7 +168,6 @@ public class LevelFlowManager : MonoBehaviour
         }
     }
 
-    /// Call from the squad spawn system when a reinforcement is used. Returns false if none available.
     public bool TryConsumeReinforcement()
     {
         if (pendingReinforcements <= 0) return false;
@@ -262,14 +175,14 @@ public class LevelFlowManager : MonoBehaviour
         return true;
     }
 
-    // ---------- End states (decide + notify only; see GameResultHandler) ----------
+    // ---------- End states ----------
 
     private void LevelVictory()
     {
         state = GameState.LevelVictory;
         OnLevelVictory?.Invoke();
 
-        if (level.isFinalBattle) GameVictory();
+        if (isFinalBattle) GameVictory();
     }
 
     private void GameVictory()
@@ -282,6 +195,12 @@ public class LevelFlowManager : MonoBehaviour
     {
         if (state == GameState.GameOver) return;
         state = GameState.GameOver;
+
+        if (zoneIndex >= 0 && zoneIndex < zones.Count && zones[zoneIndex] != null)
+        {
+            zones[zoneIndex].StopEncounter();
+        }
+
         OnGameOver?.Invoke();
     }
 }

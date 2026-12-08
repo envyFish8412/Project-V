@@ -1,10 +1,11 @@
 /***
 Author: Xinyu
 While low, a DOTween yoyo loop adds a breathing pulse on top of the intensity.
-Reads HealthAndDamageForPlayer; the health script itself knows nothing about visuals.
+Reads Unity.FPS.Game.Health; the health script itself knows nothing about visuals.
 ***/
 
 using DG.Tweening;
+using Unity.FPS.Game;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -12,7 +13,7 @@ using UnityEngine.Rendering.Universal;
 public class LowHealthVignette : MonoBehaviour
 {
     [SerializeField] Volume volume;
-    [SerializeField] HealthAndDamageForPlayer playerHealth;
+    [SerializeField] Health playerHealth;
 
 
     [Header("Level 1")]
@@ -84,9 +85,9 @@ public class LowHealthVignette : MonoBehaviour
         if (playerHealth == null)
         {
             GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null) playerHealth = player.GetComponent<HealthAndDamageForPlayer>();
+            if (player != null) playerHealth = player.GetComponent<Health>();
         }
-        float hpRatio = playerHealth != null ? playerHealth.getHealth() / playerHealth.getMaxHealth() : 1f;
+        float hpRatio = playerHealth != null ? playerHealth.GetRatio() : 1f;
 
         float targetIntensity = baseIntensity;
         float targetBreath = 0f;
