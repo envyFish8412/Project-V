@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AOC_Cactoro_Blob
+  m_Controller: {fileID: 9100000, guid: a45c51ec30f84a64e81b99d43a9c5b64, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -7834884072323577149, guid: 37ab620fb0d563c4084999340f24554a,
+      type: 3}
+    m_OverrideClip: {fileID: -7834884072323577149, guid: 9f667226b73d8314c9555a0eba17fe9c,
+      type: 3}
+  - m_OriginalClip: {fileID: 4447012609936615250, guid: 37ab620fb0d563c4084999340f24554a,
+      type: 3}
+    m_OverrideClip: {fileID: 4447012609936615250, guid: 9f667226b73d8314c9555a0eba17fe9c,
+      type: 3}
+  - m_OriginalClip: {fileID: -7655272897581899170, guid: 37ab620fb0d563c4084999340f24554a,
+      type: 3}
+    m_OverrideClip: {fileID: -7655272897581899170, guid: 9f667226b73d8314c9555a0eba17fe9c,
+      type: 3}
+  - m_OriginalClip: {fileID: -5599002979973759676, guid: 37ab620fb0d563c4084999340f24554a,
+      type: 3}
+    m_OverrideClip: {fileID: -5599002979973759676, guid: 9f667226b73d8314c9555a0eba17fe9c,
+      type: 3}
+  - m_OriginalClip: {fileID: 9061338213343248790, guid: 37ab620fb0d563c4084999340f24554a,
+      type: 3}
+    m_OverrideClip: {fileID: 9061338213343248790, guid: 9f667226b73d8314c9555a0eba17fe9c,
+      type: 3}

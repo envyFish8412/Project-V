@@ -16,6 +16,11 @@ namespace Unity.FPS.Game
 
         void Start()
         {
+            if (AimPoint == null)
+            {
+                AimPoint = transform;
+            }
+
             m_ActorsManager = FindAnyObjectByType<ActorsManager>();
             DebugUtility.HandleErrorIfNullFindObject<ActorsManager, Actor>(m_ActorsManager, this);
 

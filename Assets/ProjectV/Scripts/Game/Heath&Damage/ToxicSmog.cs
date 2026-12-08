@@ -6,6 +6,7 @@ Explain:
 ***/
 
 using System.Collections.Generic;
+using Unity.FPS.Game;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -19,7 +20,7 @@ public class ToxicSmog_vic : MonoBehaviour
     [Min(0.01f)] public float damageInterval = 0.2f;
 
     private HashSet<Collider> overlappingColliders = new();
-    private HashSet<IDamageable> damagedThisInterval = new();
+    private HashSet<Health> damagedThisInterval = new();
     private float nextDamageTime;
 
     private void Awake()
@@ -60,9 +61,9 @@ public class ToxicSmog_vic : MonoBehaviour
         {
             if (other == null) continue;
 
-            IDamageable target = other.GetComponentInParent<IDamageable>();
-            if (target != null && damagedThisInterval.Add(target))
-                target.takeDamage(damagePerInterval);
+            Health target = other.GetComponentInParent<Health>();
+            if (target != null && target.CurrentHealth > 0f && damagedThisInterval.Add(target))
+                target.TakeDamage(damagePerInterval, gameObject);
         }
     }
 }

@@ -5,22 +5,28 @@ Explain: Unit Control
 ***/
 
 
+using Unity.FPS.Game;
 using UnityEngine;
 using UnityEngine.AI;
 
 
-[RequireComponent(typeof(NavMeshAgent), typeof(HealthAndDamage))]
+[RequireComponent(typeof(NavMeshAgent), typeof(Health), typeof(Damageable))]
 public class UnitControl : MonoBehaviour
 {
+    public static event System.Action<UnitControl> AnyDied;
+    public event System.Action OnAttacked;
+
     NavMeshAgent agent;
-    HealthAndDamage hnd;
+    Health health;
     GameObject target;
+    bool isDead;
     public squadType squadType = squadType.typeA;
 
     [Tooltip("Command applied when the unit spawns, e.g. Hold")]
     [SerializeField] private CommandProfile defaultCommand;
     UnitOrder order;
 
+    [SerializeField, Min(0f)] private float attackDamage = 1f;
     [SerializeField, Min(0f)] private float attackRange = 2f;
     [SerializeField, Min(0.01f)] private float attackInterval = 0.75f;
     [Tooltip("Player distance is scaled by (1 + weight) when picking a target, so squad units are preferred")]
@@ -29,6 +35,10 @@ public class UnitControl : MonoBehaviour
     [Header("Idle")]
     [Tooltip("Max radius of this unit's slot around a shared anchor")]
     [SerializeField, Min(0f)] private float formationSpread = 2.5f;
+
+    [Header("Death")]
+    [Tooltip("Seconds to keep the object alive after death so a death animation can finish. 0 destroys immediately.")]
+    [SerializeField, Min(0f)] private float deathDestroyDelay = 0f;
 
     float nextAttackTime;
     float nextRepathTime;
@@ -46,8 +56,14 @@ public class UnitControl : MonoBehaviour
 
     void Awake()
     {
+        if (TryGetComponent<Actor>(out var actor))
+        {
+            actor.Affiliation = CompareTag("Enemy") ? 0 : 1; // Enemy = 0, Friendly/Player = 1
+        }
+
         agent = GetComponent<NavMeshAgent>();
-        hnd = GetComponent<HealthAndDamage>();
+        health = GetComponent<Health>();
+        health.OnDie += HandleDie;
         defaultStoppingDistance = agent.stoppingDistance;
 
         // Uniform point in an annulus so slots rarely overlap
@@ -57,6 +73,44 @@ public class UnitControl : MonoBehaviour
 
         // Equal priorities make agents deadlock instead of yielding
         agent.avoidancePriority = Random.Range(40, 60);
+
+        if (!TryGetComponent<UnitHitFeedbackAndHealthBar>(out _))
+        {
+            gameObject.AddComponent<UnitHitFeedbackAndHealthBar>();
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (health != null)
+        {
+            health.OnDie -= HandleDie;
+        }
+    }
+
+    void HandleDie()
+    {
+        if (isDead) return;
+        isDead = true;
+
+        AnyDied?.Invoke(this);
+
+        if (deathDestroyDelay <= 0f)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        StopMovement();
+        if (agent != null) agent.enabled = false;
+
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+            col.enabled = false;
+
+        if (TryGetComponent<Damageable>(out var damageable)) damageable.enabled = false;
+        if (TryGetComponent<Actor>(out var actor)) actor.enabled = false;
+
+        Destroy(gameObject, deathDestroyDelay);
     }
     void Start()
     {
@@ -69,7 +123,7 @@ public class UnitControl : MonoBehaviour
 
     void Update()
     {
-        if (order.profile == null) return; // no order yet
+        if (isDead || order.profile == null) return; // dead or no order yet
         UpdateCombat();
     }
 
@@ -186,8 +240,33 @@ public class UnitControl : MonoBehaviour
 
         // In reach: stand still and hit on cooldown
         StopMovement();
-        if (Time.time >= nextAttackTime && hnd != null && hnd.attack(enemy, 1f, attackRange))
+        if (Time.time >= nextAttackTime && TryAttack(enemy, attackDamage, attackRange))
             nextAttackTime = Time.time + Mathf.Max(0.01f, attackInterval);
+    }
+
+    bool TryAttack(GameObject attackTarget, float damage, float maxDistance)
+    {
+        if (health == null || health.CurrentHealth <= 0f || attackTarget == null || attackTarget == gameObject ||
+            !attackTarget.activeInHierarchy || !(damage > 0f) || !(maxDistance >= 0f))
+            return false;
+
+        float sqrDistance = (attackTarget.transform.position - transform.position).sqrMagnitude;
+        if (!(sqrDistance <= maxDistance * maxDistance)) return false;
+
+        if (!attackTarget.TryGetComponent<Health>(out var victimHealth) || victimHealth.CurrentHealth <= 0f || victimHealth.Invincible)
+            return false;
+
+        if (attackTarget.TryGetComponent<Damageable>(out var damageable))
+        {
+            damageable.InflictDamage(damage, false, gameObject);
+        }
+        else
+        {
+            victimHealth.TakeDamage(damage, gameObject);
+        }
+
+        OnAttacked?.Invoke();
+        return true;
     }
 
     bool IsAvailableEnemy(GameObject enemy)
@@ -198,8 +277,8 @@ public class UnitControl : MonoBehaviour
         foreach (string enemyTag in TargetTags)
             if (enemy.CompareTag(enemyTag)) { tagMatches = true; break; }
 
-        // IDamageable so both HealthAndDamage (units) and HealthAndDamageForPlayer (player) count.
-        return tagMatches && enemy.TryGetComponent<IDamageable>(out var health) && health.getHealth() > 0f;
+        return tagMatches && enemy.TryGetComponent<Health>(out var targetHealth) &&
+               targetHealth.CurrentHealth > 0f && !targetHealth.Invincible;
     }
 
     bool CanNavigate()

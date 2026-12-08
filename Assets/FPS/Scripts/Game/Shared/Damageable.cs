@@ -26,6 +26,17 @@ namespace Unity.FPS.Game
         {
             if (Health)
             {
+                // Ignore friendly fire between different actors of the same affiliation
+                if (damageSource != null && damageSource != Health.gameObject)
+                {
+                    var targetActor = Health.GetComponent<Actor>();
+                    var sourceActor = damageSource.GetComponentInParent<Actor>();
+                    if (targetActor != null && sourceActor != null && targetActor.Affiliation == sourceActor.Affiliation)
+                    {
+                        return;
+                    }
+                }
+
                 var totalDamage = damage;
 
                 // skip the crit multiplier if it's from an explosion
