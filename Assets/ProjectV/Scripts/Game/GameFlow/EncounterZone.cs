@@ -53,6 +53,7 @@ public class EncounterZone : MonoBehaviour
     private readonly HashSet<Health> aliveEnemies = new HashSet<Health>();
     private readonly List<Health> prePlacedEnemies = new List<Health>();
     private EnemySpawner[] spawners;
+    private GateSpawner gateSpawner;
     private bool allEnemiesCleared;
     private Coroutine encounterRoutine;
 
@@ -61,6 +62,11 @@ public class EncounterZone : MonoBehaviour
         if (gate == null)
         {
             gate = GetComponentInChildren<Gate>(true);
+        }
+
+        if (gate != null)
+        {
+            gateSpawner = gate.GetComponent<GateSpawner>();
         }
 
         spawners = GetComponentsInChildren<EnemySpawner>(false);
@@ -123,10 +129,20 @@ public class EncounterZone : MonoBehaviour
         }
 
         encounterRoutine = StartCoroutine(RunEncounterRoutine());
+
+        if (gateSpawner != null)
+        {
+            gateSpawner.BeginSpawning(GetAliveCount, maxConcurrentAlive, RegisterEnemy);
+        }
     }
 
     public void StopEncounter()
     {
+        if (gateSpawner != null)
+        {
+            gateSpawner.StopSpawning();
+        }
+
         if (encounterRoutine != null)
         {
             StopCoroutine(encounterRoutine);
@@ -286,6 +302,10 @@ public class EncounterZone : MonoBehaviour
 
         if (winCondition == WinCondition.DestroyGate && destroyedGate.IsBreakable)
         {
+            if (gateSpawner != null)
+            {
+                gateSpawner.HandleGateDestroyed();
+            }
             CompleteZone();
         }
     }

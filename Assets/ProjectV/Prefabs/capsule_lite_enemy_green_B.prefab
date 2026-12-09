@@ -33,7 +33,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 2.5, y: 0.5, z: -2.25}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalScale: {x: 0.4, y: 0.4, z: 0.4}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 5852085920017846708}
@@ -70,7 +70,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 3.5
+  m_Speed: 4
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
@@ -96,10 +96,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IUnitControl
   squadType: 1
   defaultCommand: {fileID: 11400000, guid: f5bb3623ffeafc246993fcfd4105705e, type: 2}
-  attackDamage: 1
+  attackDamage: 12
   attackRange: 2
-  attackInterval: 0.75
-  playerDistanceWeight: 1
+  attackInterval: 0.65
+  playerDistanceWeight: 0.35
   formationSpread: 2.5
   deathDestroyDelay: 0
 --- !u!114 &3202390717265942187
@@ -114,7 +114,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27364eefd6dd0341ba72a3bfc0d9727, type: 3}
   m_Name: 
   m_EditorClassIdentifier: fps.Game::Unity.FPS.Game.Health
-  MaxHealth: 10
+  MaxHealth: 70
   CriticalHealthRatio: 0.3
 --- !u!114 &3202390717265942188
 MonoBehaviour:

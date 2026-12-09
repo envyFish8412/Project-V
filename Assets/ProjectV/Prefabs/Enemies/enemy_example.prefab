@@ -153,8 +153,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IUnitControl
   squadType: 0
   defaultCommand: {fileID: 11400000, guid: f3c0a4186f7759745a789a732e37ac2c, type: 2}
+  attackDamage: 8
   attackRange: 2
-  attackInterval: 0.75
+  attackInterval: 0.8
 --- !u!114 &3202390717265942187
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -167,7 +168,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27364eefd6dd0341ba72a3bfc0d9727, type: 3}
   m_Name: 
   m_EditorClassIdentifier: fps.Game::Unity.FPS.Game.Health
-  MaxHealth: 10
+  MaxHealth: 50
   CriticalHealthRatio: 0.3
 --- !u!114 &3202390717265942188
 MonoBehaviour:

@@ -30,7 +30,7 @@ public class UnitControl : MonoBehaviour
     [SerializeField, Min(0f)] private float attackRange = 2f;
     [SerializeField, Min(0.01f)] private float attackInterval = 0.75f;
     [Tooltip("Player distance is scaled by (1 + weight) when picking a target, so squad units are preferred")]
-    [SerializeField, Min(0f)] private float playerDistanceWeight = 1f;
+    [SerializeField, Min(0f)] private float playerDistanceWeight = 0.35f;
 
     [Header("Idle")]
     [Tooltip("Max radius of this unit's slot around a shared anchor")]

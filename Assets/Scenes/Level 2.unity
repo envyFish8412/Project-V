@@ -5173,7 +5173,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27364eefd6dd0341ba72a3bfc0d9727, type: 3}
   m_Name: 
   m_EditorClassIdentifier: fps.Game::Unity.FPS.Game.Health
-  MaxHealth: 10
+  MaxHealth: 500
   CriticalHealthRatio: 0.3
 --- !u!23 &140958898
 MeshRenderer:
@@ -11043,6 +11043,7 @@ GameObject:
   m_Component:
   - component: {fileID: 294208306}
   - component: {fileID: 294208305}
+  - component: {fileID: 294208307}
   m_Layer: 0
   m_Name: SquadManager
   m_TagString: Untagged
@@ -11065,6 +11066,30 @@ MonoBehaviour:
   selectedUnits: []
   playerInputHandler: {fileID: 1963894733}
   commandWheel: {fileID: 1144824098}
+--- !u!114 &294208307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 294208304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4e2910d6a7c4f8291d3e5078c2a6f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SquadReinforcementManager
+  flow: {fileID: 1225419803}
+  spawnCommand: {fileID: 11400000, guid: 6eadea43eb2a67042900a46f27556457, type: 2}
+  roster:
+  - type: 0
+    prefab: {fileID: 7696192836830765329, guid: 7d5471e8e4c87fb4dbec8d455992d900, type: 3}
+  - type: 1
+    prefab: {fileID: 7696192836830765329, guid: c072a854073279746b1119607bfec607, type: 3}
+  - type: 2
+    prefab: {fileID: 7696192836830765329, guid: 0248247407b2d774ea90ad3d79374887, type: 3}
+  healSurvivorsRatio: 0.5
+  spawnRadius: 3.5
+  minZoneIndex: 0
 --- !u!4 &294208306
 Transform:
   m_ObjectHideFlags: 0
@@ -42879,7 +42904,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27364eefd6dd0341ba72a3bfc0d9727, type: 3}
   m_Name: 
   m_EditorClassIdentifier: fps.Game::Unity.FPS.Game.Health
-  MaxHealth: 10
+  MaxHealth: 500
   CriticalHealthRatio: 0.3
 --- !u!23 &1266442934
 MeshRenderer:
