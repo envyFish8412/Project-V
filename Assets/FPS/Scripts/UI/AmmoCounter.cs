@@ -57,6 +57,21 @@ namespace Unity.FPS.UI
         {
             if (evt.Weapon == m_Weapon)
             {
+                UpdateCounterText();
+            }
+        }
+
+        void UpdateCounterText()
+        {
+            if (BulletCounter == null || m_Weapon == null)
+                return;
+
+            if (m_Weapon.UseFiniteMagazines)
+            {
+                BulletCounter.text = $"x{m_Weapon.GetCurrentMagazines()}";
+            }
+            else if (m_Weapon.HasPhysicalBullets)
+            {
                 BulletCounter.text = m_Weapon.GetCarriedPhysicalBullets().ToString();
             }
         }
@@ -66,10 +81,15 @@ namespace Unity.FPS.UI
             m_Weapon = weapon;
             WeaponCounterIndex = weaponIndex;
             WeaponImage.sprite = weapon.WeaponIcon;
-            if (!weapon.HasPhysicalBullets)
+
+            bool showCounter = weapon.UseFiniteMagazines || weapon.HasPhysicalBullets;
+            if (!showCounter)
                 BulletCounter.transform.parent.gameObject.SetActive(false);
             else
-                BulletCounter.text = weapon.GetCarriedPhysicalBullets().ToString();
+            {
+                BulletCounter.transform.parent.gameObject.SetActive(true);
+                UpdateCounterText();
+            }
 
             Reload.gameObject.SetActive(false);
             m_PlayerWeaponsManager = FindAnyObjectByType<PlayerWeaponsManager>();
@@ -86,7 +106,7 @@ namespace Unity.FPS.UI
             AmmoFillImage.fillAmount = Mathf.Lerp(AmmoFillImage.fillAmount, currenFillRatio,
                 Time.deltaTime * AmmoFillMovementSharpness);
 
-            BulletCounter.text = m_Weapon.GetCarriedPhysicalBullets().ToString();
+            UpdateCounterText();
 
             bool isActiveWeapon = m_Weapon == m_PlayerWeaponsManager.GetActiveWeapon();
 
@@ -98,10 +118,11 @@ namespace Unity.FPS.UI
 
             FillBarColorChange.UpdateVisual(currenFillRatio);
 
-            Reload.gameObject.SetActive(m_Weapon.GetCarriedPhysicalBullets() > 0 && m_Weapon.GetCurrentAmmo() == 0 && m_Weapon.IsWeaponActive);
+            Reload.gameObject.SetActive(
+                m_Weapon.IsWeaponActive && (m_Weapon.IsReloading || (m_Weapon.GetCurrentAmmo() == 0 && m_Weapon.CanReload())));
         }
 
-        void Destroy()
+        void OnDestroy()
         {
             EventManager.RemoveListener<AmmoPickupEvent>(OnAmmoPickup);
         }

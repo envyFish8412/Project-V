@@ -16,7 +16,10 @@ namespace Unity.FPS.UI
         [Tooltip("CanvasGroup to fade the critical health vignette")]
         public CanvasGroup VignetteCanvasGroup;
 
-        [Header("Damage")] [Tooltip("Color of the damage flash")]
+        [Header("Damage")] [Tooltip("Enable full-screen flash on damage (disable if using PlayerVignetteController)")]
+        public bool EnableDamageFlash = false;
+
+        [Tooltip("Color of the damage flash")]
         public Color DamageFlashColor;
 
         [Tooltip("Duration of the damage flash")]
@@ -25,13 +28,19 @@ namespace Unity.FPS.UI
         [Tooltip("Max alpha of the damage flash")]
         public float DamageFlashMaxAlpha = 1f;
 
-        [Header("Critical health")] [Tooltip("Max alpha of the critical vignette")]
+        [Header("Critical health")] [Tooltip("Enable legacy UI critical vignette (disable if using PlayerVignetteController)")]
+        public bool EnableCriticalVignette = false;
+
+        [Tooltip("Max alpha of the critical vignette")]
         public float CriticaHealthVignetteMaxAlpha = .8f;
 
         [Tooltip("Frequency at which the vignette will pulse when at critical health")]
         public float PulsatingVignetteFrequency = 4f;
 
-        [Header("Heal")] [Tooltip("Color of the heal flash")]
+        [Header("Heal")] [Tooltip("Enable full-screen flash on heal (disable if using vignette feedback instead)")]
+        public bool EnableHealFlash = false;
+
+        [Tooltip("Color of the heal flash")]
         public Color HealFlashColor;
 
         [Tooltip("Duration of the heal flash")]
@@ -65,7 +74,7 @@ namespace Unity.FPS.UI
 
         void Update()
         {
-            if (m_PlayerHealth.IsCritical())
+            if (EnableCriticalVignette && m_PlayerHealth.IsCritical())
             {
                 VignetteCanvasGroup.gameObject.SetActive(true);
                 float vignetteAlpha =
@@ -78,7 +87,7 @@ namespace Unity.FPS.UI
                     VignetteCanvasGroup.alpha =
                         ((Mathf.Sin(Time.time * PulsatingVignetteFrequency) / 2) + 0.5f) * vignetteAlpha;
             }
-            else
+            else if (VignetteCanvasGroup != null)
             {
                 VignetteCanvasGroup.gameObject.SetActive(false);
             }
@@ -111,12 +120,18 @@ namespace Unity.FPS.UI
 
         void OnTakeDamage(float dmg, GameObject damageSource)
         {
+            if (!EnableDamageFlash)
+                return;
+
             ResetFlash();
             FlashImage.color = DamageFlashColor;
         }
 
         void OnHealed(float amount)
         {
+            if (!EnableHealFlash)
+                return;
+
             ResetFlash();
             FlashImage.color = HealFlashColor;
         }

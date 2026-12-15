@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AOC_Pistol
+  m_Controller: {fileID: 9100000, guid: b73d1d5ddd0ffee42a0bba8994cd2d03, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -5153532727036244343, guid: b73d1d5ddd0ffee42a0bba8994cd2d03,
+      type: 2}
+    m_OverrideClip: {fileID: -2653128793843731477, guid: 7fc54271e4cf6224b8df59c1cd25f458,
+      type: 3}
+  - m_OriginalClip: {fileID: -3795818960005974874, guid: b73d1d5ddd0ffee42a0bba8994cd2d03,
+      type: 2}
+    m_OverrideClip: {fileID: 1988171045948695719, guid: 7fc54271e4cf6224b8df59c1cd25f458,
+      type: 3}

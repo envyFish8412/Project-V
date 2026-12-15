@@ -31,6 +31,12 @@ public class UnitControl : MonoBehaviour
     [SerializeField, Min(0.01f)] private float attackInterval = 0.75f;
     [Tooltip("Player distance is scaled by (1 + weight) when picking a target, so squad units are preferred")]
     [SerializeField, Min(0f)] private float playerDistanceWeight = 0.35f;
+    [Tooltip("How often to check if a much closer target (e.g. player walking up) should replace the current target")]
+    [SerializeField, Min(0.05f)] private float retargetInterval = 0.25f;
+    [Tooltip("A new target must beat the current target's weighted distance by this ratio to trigger a switch")]
+    [SerializeField, Range(0.3f, 1f)] private float retargetHysteresis = 0.8f;
+    [Tooltip("Seconds to chase an attacker who shot this unit from outside search/leash range")]
+    [SerializeField, Min(0f)] private float provokedAggroDuration = 8f;
 
     [Header("Idle")]
     [Tooltip("Max radius of this unit's slot around a shared anchor")]
@@ -42,6 +48,8 @@ public class UnitControl : MonoBehaviour
 
     float nextAttackTime;
     float nextRepathTime;
+    float nextTargetCheckTime;
+    float provokedUntil;
     float defaultStoppingDistance;
 
     Vector3 slotOffset;
@@ -63,6 +71,7 @@ public class UnitControl : MonoBehaviour
 
         agent = GetComponent<NavMeshAgent>();
         health = GetComponent<Health>();
+        health.OnDamaged += HandleDamaged;
         health.OnDie += HandleDie;
         defaultStoppingDistance = agent.stoppingDistance;
 
@@ -84,7 +93,23 @@ public class UnitControl : MonoBehaviour
     {
         if (health != null)
         {
+            health.OnDamaged -= HandleDamaged;
             health.OnDie -= HandleDie;
+        }
+    }
+
+    void HandleDamaged(float damage, GameObject damageSource)
+    {
+        if (isDead || order.profile == null || order.profile.ignoreEnemies) return;
+        if (damageSource == null || !IsAvailableEnemy(damageSource)) return;
+
+        provokedUntil = Time.time + provokedAggroDuration;
+
+        // If idle or not actively in melee range of current target, immediately aggro onto the attacker
+        if (target == null || !IsAvailableEnemy(target) ||
+            !IsWithinRange(target.transform.position, transform.position, attackRange))
+        {
+            target = damageSource;
         }
     }
 
@@ -131,15 +156,37 @@ public class UnitControl : MonoBehaviour
     {
         Vector3 anchor = order.Anchor;
         CommandProfile p = order.profile;
+        bool isProvoked = Time.time < provokedUntil;
 
-        // 1. Drop the target if it died or left the leash around the anchor
+        // 1. Drop the target if it died, or left leash (unless currently provoked by long-range damage)
         if (target != null &&
-            (!IsAvailableEnemy(target) || !IsWithinRange(target.transform.position, anchor, p.leash)))
+            (!IsAvailableEnemy(target) || (!isProvoked && !IsWithinRange(target.transform.position, anchor, p.leash))))
             target = null;
 
-        // 2. Look for a new enemy around the ANCHOR, not around ourselves
-        if (target == null && !p.ignoreEnemies)
-            target = FindBestTarget(anchor, p.searchRange);
+        // 2. Acquire target if none, or periodically re-evaluate if a closer threat walked up
+        if (!p.ignoreEnemies)
+        {
+            if (target == null)
+            {
+                target = FindBestTarget(anchor, p.searchRange, anchor, p.leash);
+                nextTargetCheckTime = Time.time + retargetInterval;
+            }
+            else if (Time.time >= nextTargetCheckTime)
+            {
+                nextTargetCheckTime = Time.time + retargetInterval;
+                float selfSearchRadius = Mathf.Max(p.searchRange, attackRange * 2f);
+                GameObject closer = FindBestTarget(transform.position, selfSearchRadius, anchor, isProvoked ? float.MaxValue : p.leash);
+                if (closer != null && closer != target)
+                {
+                    float currentScore = GetWeightedDistance(target, transform.position);
+                    float closerScore = GetWeightedDistance(closer, transform.position);
+                    if (closerScore < currentScore * retargetHysteresis)
+                    {
+                        target = closer;
+                    }
+                }
+            }
+        }
 
         // 3. Have a target: chase and hit it. No target: idle around the anchor
         if (target != null)
@@ -202,12 +249,21 @@ public class UnitControl : MonoBehaviour
         return range >= 0f && (position - center).sqrMagnitude <= range * range;
     }
 
+    float GetWeightedDistance(GameObject candidate, Vector3 from)
+    {
+        float weight = candidate.CompareTag("Player") ? 1f + playerDistanceWeight : 1f;
+        return Vector3.Distance(candidate.transform.position, from) * weight;
+    }
+
     // Lowest weighted distance wins; range is checked on the raw distance
-    GameObject FindBestTarget(Vector3 center, float range)
+    GameObject FindBestTarget(Vector3 center, float range, Vector3 leashAnchor, float leashRange)
     {
         GameObject best = null;
         float bestScore = float.MaxValue;
         float sqrRange = range * range;
+        bool checkLeash = leashRange < float.MaxValue * 0.5f;
+        float sqrLeash = checkLeash ? leashRange * leashRange : float.MaxValue;
+
         foreach (string enemyTag in TargetTags)
         {
             float weight = enemyTag == "Player" ? 1f + playerDistanceWeight : 1f;
@@ -216,6 +272,7 @@ public class UnitControl : MonoBehaviour
                 if (!IsAvailableEnemy(enemy)) continue;
                 float sqrDistance = (enemy.transform.position - center).sqrMagnitude;
                 if (sqrDistance > sqrRange) continue;
+                if (checkLeash && (enemy.transform.position - leashAnchor).sqrMagnitude > sqrLeash) continue;
 
                 float score = Mathf.Sqrt(sqrDistance) * weight;
                 if (score < bestScore)

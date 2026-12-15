@@ -208,8 +208,10 @@ namespace Unity.FPS.Gameplay
             bool wasGrounded = IsGrounded;
             GroundCheck();
 
+            bool justLanded = IsGrounded && !wasGrounded;
+
             // landing
-            if (IsGrounded && !wasGrounded)
+            if (justLanded)
             {
                 // Fall damage
                 float fallSpeed = -Mathf.Min(CharacterVelocity.y, m_LatestImpactSpeed.y);
@@ -230,7 +232,7 @@ namespace Unity.FPS.Gameplay
                 }
             }
 
-            HandleCrouchAndSlideInput();
+            HandleCrouchAndSlideInput(justLanded);
 
             UpdateCharacterHeight(false);
 
@@ -394,13 +396,16 @@ namespace Unity.FPS.Gameplay
                 // handle air movement
                 else
                 {
+                    float prevHorizontalSpeed = Vector3.ProjectOnPlane(CharacterVelocity, Vector3.up).magnitude;
+
                     // add air acceleration
                     CharacterVelocity += worldspaceMoveInput * AccelerationSpeedInAir * Time.deltaTime;
 
-                    // limit air speed to a maximum, but only horizontally
+                    // limit air speed to a maximum, but preserve existing momentum if player held crouch mid-air for a landing slide
                     float verticalVelocity = CharacterVelocity.y;
                     Vector3 horizontalVelocity = Vector3.ProjectOnPlane(CharacterVelocity, Vector3.up);
-                    horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, MaxSpeedInAir * speedModifier);
+                    float maxAirSpeed = Mathf.Max(MaxSpeedInAir * speedModifier, prevHorizontalSpeed);
+                    horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, maxAirSpeed);
                     CharacterVelocity = horizontalVelocity + (Vector3.up * verticalVelocity);
 
                     // apply the gravity to the velocity
@@ -426,9 +431,14 @@ namespace Unity.FPS.Gameplay
             }
         }
 
-        void HandleCrouchAndSlideInput()
+        void HandleCrouchAndSlideInput(bool justLanded)
         {
             bool crouchInputHeld = m_InputHandler.GetCrouchInputHeld();
+
+            if (!IsGrounded)
+            {
+                m_KeepCrouchedAfterSlide = false;
+            }
 
             if (IsSliding)
             {
@@ -453,10 +463,11 @@ namespace Unity.FPS.Gameplay
                 return;
             }
 
-            if (m_InputHandler.GetCrouchInputDown())
+            // Trigger slide either on crouch press while grounded, OR on landing while holding crouch
+            if (IsGrounded && (m_InputHandler.GetCrouchInputDown() || (justLanded && crouchInputHeld)))
             {
                 float horizontalSpeed = Vector3.ProjectOnPlane(CharacterVelocity, transform.up).magnitude;
-                if (IsGrounded && horizontalSpeed >= SlideMinSpeed)
+                if (horizontalSpeed >= SlideMinSpeed)
                 {
                     StartSliding();
                     return;

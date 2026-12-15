@@ -73,6 +73,14 @@ namespace Unity.FPS.Game
         [Header("Ammo Parameters")]
         [Tooltip("Should the player manually reload")]
         public bool AutomaticReload = true;
+        [Tooltip("If true (and AutomaticReload is false), automatically start reloading after firing the last round")]
+        public bool AutoReloadOnEmpty = true;
+        [Tooltip("Consume 1 magazine per reload (unused bullets in the current magazine are discarded)")]
+        public bool UseFiniteMagazines = false;
+        [Tooltip("Number of spare magazines when the weapon is initialized")]
+        [Min(0)] public int StartingMagazines = 5;
+        [Tooltip("Maximum spare magazines the player can carry for this weapon")]
+        [Min(0)] public int MaxMagazines = 5;
         [Tooltip("Has physical clip on the weapon and ammo shells are ejected when firing")]
         public bool HasPhysicalBullets = false;
         [Tooltip("Number of bullets in a clip")]
@@ -90,6 +98,9 @@ namespace Unity.FPS.Game
 
         [Tooltip("Delay after the last shot before starting to reload")]
         public float AmmoReloadDelay = 2f;
+
+        [Tooltip("Fallback reload duration (seconds) if no Reload animation clip is found")]
+        public float ReloadDuration = 1.0f;
 
         [Tooltip("Maximum amount of ammo in the gun")]
         public int MaxAmmo = 8;
@@ -154,18 +165,50 @@ namespace Unity.FPS.Game
 
         public int GetCarriedPhysicalBullets() => m_CarriedPhysicalBullets;
         public int GetCurrentAmmo() => Mathf.FloorToInt(m_CurrentAmmo);
+        public int GetCurrentMagazines() => m_CurrentMagazines;
+
+        public bool CanReload()
+        {
+            if (IsReloading || AutomaticReload)
+                return false;
+
+            if (UseFiniteMagazines)
+                return m_CurrentMagazines > 0 && m_CurrentAmmo < MaxAmmo;
+
+            if (HasPhysicalBullets)
+                return m_CarriedPhysicalBullets > 0 && m_CurrentAmmo < ClipSize && m_CurrentAmmo < m_CarriedPhysicalBullets;
+
+            return m_CurrentAmmo < MaxAmmo;
+        }
+
+        public bool AddMagazines(int count)
+        {
+            if (!UseFiniteMagazines || count <= 0 || m_CurrentMagazines >= MaxMagazines)
+                return false;
+
+            m_CurrentMagazines = Mathf.Min(m_CurrentMagazines + count, MaxMagazines);
+            return true;
+        }
 
         AudioSource m_ShootAudioSource;
 
         public bool IsReloading { get; private set; }
+        int m_CurrentMagazines;
+        float m_ReloadStartTime;
+        float m_ReloadDurationActual;
+        float m_ReloadEndTime;
+        float m_ReloadStartAmmoRatio;
+        float m_PendingAutoReloadTime = Mathf.NegativeInfinity;
 
         const string k_AnimAttackParameter = "Attack";
+        const string k_AnimReloadParameter = "Reload";
 
         private Queue<Rigidbody> m_PhysicalAmmoPool;
 
         void Awake()
         {
             m_CurrentAmmo = MaxAmmo;
+            m_CurrentMagazines = UseFiniteMagazines ? Mathf.Clamp(StartingMagazines, 0, MaxMagazines) : 0;
             m_CarriedPhysicalBullets = HasPhysicalBullets ? ClipSize : 0;
             m_LastMuzzlePosition = WeaponMuzzle.position;
 
@@ -217,9 +260,24 @@ namespace Unity.FPS.Game
 
         void Reload()
         {
-            if (m_CarriedPhysicalBullets > 0)
+            if (UseFiniteMagazines)
             {
-                m_CurrentAmmo = Mathf.Min(m_CarriedPhysicalBullets, ClipSize);
+                if (m_CurrentMagazines > 0)
+                {
+                    m_CurrentMagazines--;
+                    m_CurrentAmmo = MaxAmmo;
+                }
+            }
+            else if (HasPhysicalBullets)
+            {
+                if (m_CarriedPhysicalBullets > 0)
+                {
+                    m_CurrentAmmo = Mathf.Min(m_CarriedPhysicalBullets, ClipSize);
+                }
+            }
+            else
+            {
+                m_CurrentAmmo = MaxAmmo;
             }
 
             IsReloading = false;
@@ -227,15 +285,55 @@ namespace Unity.FPS.Game
 
         public void StartReloadAnimation()
         {
-            if (m_CurrentAmmo < m_CarriedPhysicalBullets)
+            if (!CanReload())
+                return;
+
+            m_PendingAutoReloadTime = Mathf.NegativeInfinity;
+
+            Animator anim = WeaponAnimator != null ? WeaponAnimator : GetComponent<Animator>();
+            if (anim != null)
             {
-                GetComponent<Animator>().SetTrigger("Reload");
-                IsReloading = true;
+                anim.ResetTrigger(k_AnimAttackParameter);
+                anim.SetTrigger(k_AnimReloadParameter);
             }
+
+            IsReloading = true;
+            m_ReloadStartTime = Time.time;
+            m_ReloadDurationActual = GetReloadClipDuration();
+            m_ReloadEndTime = m_ReloadStartTime + m_ReloadDurationActual;
+            m_ReloadStartAmmoRatio = MaxAmmo > 0 ? Mathf.Clamp01(m_CurrentAmmo / MaxAmmo) : 0f;
+        }
+
+        float GetReloadClipDuration()
+        {
+            Animator anim = WeaponAnimator != null ? WeaponAnimator : GetComponent<Animator>();
+            if (anim != null && anim.runtimeAnimatorController != null)
+            {
+                foreach (var clip in anim.runtimeAnimatorController.animationClips)
+                {
+                    if (clip != null && clip.name.ToLowerInvariant().Contains("reload") && clip.length > 0.05f)
+                    {
+                        return clip.length;
+                    }
+                }
+            }
+
+            return Mathf.Max(0.1f, ReloadDuration);
         }
 
         void Update()
         {
+            if (IsReloading && Time.time >= m_ReloadEndTime)
+            {
+                Reload();
+            }
+            else if (!IsReloading && !AutomaticReload && AutoReloadOnEmpty
+                     && m_PendingAutoReloadTime > 0f && Time.time >= m_PendingAutoReloadTime)
+            {
+                m_PendingAutoReloadTime = Mathf.NegativeInfinity;
+                StartReloadAnimation();
+            }
+
             UpdateAmmo();
             UpdateCharge();
             UpdateContinuousShootSound();
@@ -264,7 +362,12 @@ namespace Unity.FPS.Game
                 IsCooling = false;
             }
 
-            if (MaxAmmo == Mathf.Infinity)
+            if (IsReloading)
+            {
+                float progress = Mathf.Clamp01((Time.time - m_ReloadStartTime) / Mathf.Max(0.01f, m_ReloadDurationActual));
+                CurrentAmmoRatio = Mathf.Lerp(m_ReloadStartAmmoRatio, 1f, progress);
+            }
+            else if (MaxAmmo == Mathf.Infinity)
             {
                 CurrentAmmoRatio = 1f;
             }
@@ -334,6 +437,18 @@ namespace Unity.FPS.Game
         {
             WeaponRoot.SetActive(show);
 
+            if (!show)
+            {
+                IsReloading = false;
+                m_PendingAutoReloadTime = Mathf.NegativeInfinity;
+                Animator anim = WeaponAnimator != null ? WeaponAnimator : GetComponent<Animator>();
+                if (anim != null)
+                {
+                    anim.ResetTrigger(k_AnimAttackParameter);
+                    anim.ResetTrigger(k_AnimReloadParameter);
+                }
+            }
+
             if (show && ChangeWeaponSfx)
             {
                 m_ShootAudioSource.PlayOneShot(ChangeWeaponSfx);
@@ -392,11 +507,29 @@ namespace Unity.FPS.Game
 
         bool TryShoot()
         {
+            if (IsReloading)
+                return false;
+
+            if (m_CurrentAmmo < 1f)
+            {
+                if (!AutomaticReload && CanReload())
+                {
+                    StartReloadAnimation();
+                }
+
+                return false;
+            }
+
             if (m_CurrentAmmo >= 1f
                 && m_LastTimeShot + DelayBetweenShots < Time.time)
             {
                 HandleShoot();
                 m_CurrentAmmo -= 1f;
+
+                if (m_CurrentAmmo < 1f && !AutomaticReload && AutoReloadOnEmpty && CanReload())
+                {
+                    m_PendingAutoReloadTime = Time.time + Mathf.Clamp(DelayBetweenShots, 0.08f, 0.25f);
+                }
 
                 return true;
             }

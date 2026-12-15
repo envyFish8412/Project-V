@@ -5,10 +5,13 @@ namespace Unity.FPS.Gameplay
 {
     public class AmmoPickup : Pickup
     {
-        [Tooltip("Weapon those bullets are for")]
+        [Tooltip("Weapon those bullets are for (leave empty to refill the active finite-magazine weapon)")]
         public WeaponController Weapon;
 
-        [Tooltip("Number of bullets the player gets")]
+        [Tooltip("Number of spare magazines granted when the target weapon uses finite magazines")]
+        [Min(1)] public int MagazineCount = 1;
+
+        [Tooltip("Number of bullets the player gets (legacy physical bullets mode)")]
         public int BulletCount = 30;
 
         protected override void OnPicked(PlayerCharacterController byPlayer)
@@ -16,10 +19,21 @@ namespace Unity.FPS.Gameplay
             PlayerWeaponsManager playerWeaponsManager = byPlayer.GetComponent<PlayerWeaponsManager>();
             if (playerWeaponsManager)
             {
-                WeaponController weapon = playerWeaponsManager.HasWeapon(Weapon);
+                WeaponController weapon = Weapon != null
+                    ? playerWeaponsManager.HasWeapon(Weapon)
+                    : playerWeaponsManager.GetActiveWeapon();
+
                 if (weapon != null)
                 {
-                    weapon.AddCarriablePhysicalBullets(BulletCount);
+                    if (weapon.UseFiniteMagazines)
+                    {
+                        if (!weapon.AddMagazines(MagazineCount))
+                            return;
+                    }
+                    else
+                    {
+                        weapon.AddCarriablePhysicalBullets(BulletCount);
+                    }
 
                     AmmoPickupEvent evt = Events.AmmoPickupEvent;
                     evt.Weapon = weapon;

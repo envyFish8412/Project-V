@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AOC_P90
+  m_Controller: {fileID: 9100000, guid: b73d1d5ddd0ffee42a0bba8994cd2d03, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -5153532727036244343, guid: b73d1d5ddd0ffee42a0bba8994cd2d03,
+      type: 2}
+    m_OverrideClip: {fileID: -1407466678795768306, guid: ab4e3b7813c92a245859576afb4a29c4,
+      type: 3}
+  - m_OriginalClip: {fileID: -3795818960005974874, guid: b73d1d5ddd0ffee42a0bba8994cd2d03,
+      type: 2}
+    m_OverrideClip: {fileID: -382410650019994693, guid: ab4e3b7813c92a245859576afb4a29c4,
+      type: 3}
